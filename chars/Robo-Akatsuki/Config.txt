@@ -1,0 +1,792 @@
+																	[StateDef 7000]
+																	Anim = 9999
+																	[State ]
+																	Type = Null
+;====================================================================
+; コンフィグ
+;====================================================================
+;必要に応じて、式の右辺の数値を変更してください。
+
+;-----------------------------------------------------------------------------------------------------------
+; 表示位置調整
+;-----------------------------------------------------------------------------------------------------------
+;X座標は正数で中心寄り、負数で画面端寄りに移動します
+;Y座標は正数で下に、負数で上に移動します
+
+;-----------------------------------------------------------------------------------------------------------
+;●システム文字(Counter等)
+;	※X座標は固定です
+Trigger1 = Var(0) := 0	;Y座標
+
+;-----------------------------------------------------------------------------------------------------------
+;●バーストアイコン
+Trigger2 = Var(1) := 0	;X座標
+Trigger3 = Var(2) := 0	;Y座標
+
+;-----------------------------------------------------------------------------------------------------------
+;●Vアイコン
+Trigger8 = Var(11) := 0	;X座標
+Trigger9 = Var(12) := 0	;Y座標
+
+;-----------------------------------------------------------------------------------------------------------
+;●コンゴウゲージ
+Trigger4 = Var(5) := 0	;X座標
+Trigger5 = Var(6) := 0	;Y座標
+
+;====================================================================
+; トレーニングモード設定
+;====================================================================
+;トレーニングモード、および対戦相手が『いっしょにとれーにんぐ』の場合にのみ
+;適用される特殊設定を行うことができます
+
+;-----------------------------------------------------------------------------------------------------------
+;●バーストアイコン無制限化
+;バーストアイコンを無制限に使用することができるようになります
+Trigger6 = Var(3) := 1	;0：通常時と同じ　1：無制限
+
+;-----------------------------------------------------------------------------------------------------------
+;●コンゴウゲージ即時全回復
+;コンゴウゲージがオーバーヒート状態になった瞬間に全回復するようになります
+Trigger7 = Var(4) := 0	;0：通常時と同じ　1：即時全回復
+
+;====================================================================
+; AI設定
+;====================================================================
+;AIについての設定を行うことができます
+
+;-----------------------------------------------------------------------------------------------------------
+;●AI起動設定
+;AIの起動のしかたを以下の3通りから選択できます
+;　常時起動	：AIが常に起動した状態になります。プレイヤーの操作を一切受け付けません
+
+;　本体AI検知起動	：アーケードモードの敵で出てきた時、ウォッチモードなど、
+;		　MUGEN本体のAI操作を検知してAIが起動します
+;		　稀ですが、プレイヤーの操作時に誤検知が発生することがあります
+
+;　完全封印	：AIを完全に封印します。アーケードモードの敵やウォッチモード等でもAIが起動せず、
+;		　プレイヤーの操作時の誤起動も起こらなくなります
+
+Trigger8 = Var(15) := 0	;0：完全封印　1：AIモード検知起動　2：常時起動
+
+;-----------------------------------------------------------------------------------------------------------
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+==================================================================================
+;				以下、触れるべからず
+==================================================================================
+Trigger1 = 0
+Trigger2 = 0
+Trigger3 = 0
+Trigger4 = 0
+Trigger5 = 0
+Trigger6 = 0
+Trigger7 = 0
+Trigger8 = 0
+Trigger9 = 0
+
+;汎用(主にゲージ管理)ヘルパー-------------------------------------------------------
+;Var(0)：システム文字X位置
+;Var(1)：バーストアイコンX座標
+;Var(2)：バーストアイコンY座標
+;Var(3)：バースト無制限
+;Var(4)：コンゴウゲージ無限
+;Var(5)：コンゴウゲージX
+;Var(6)：コンゴウゲージY
+;Var(7)：同キャラタッグフラグ
+;Var(8)：演出によるゲージ非表示
+;Var(9)：2P判定
+;Var(10)：3P補正
+;Var(11)：VアイコンX座標
+;Var(12)：VアイコンY座標
+;Var(13)：Enemy空中ガード制限
+;Var(14)：Enemy(1)空中ガード制限
+;Var(15)：AIスイッチ
+
+
+[State 2P判定]
+Type = VarSet
+Trigger1 = Time = 0
+Trigger1 = TeamSide = 2
+var(9) = 1
+
+[State 同キャラタッグフラグ]
+Type = VarSet
+Trigger1 = Time = 0
+Trigger1 = NumPartner
+Trigger1 = Partner,Name = "Robo-Akatsuki"
+Trigger1 = Partner,AuthorName = "ShowBuySpirit"
+var(7) = 1
+
+[State 3P判定]
+Type = VarSet
+Trigger1 = Time = 0
+Trigger1 = NumPartner
+Trigger1 = Var(7)
+Trigger1 = Root,ID > Partner,ID
+var(10) = 1
+
+[State 非表示フラグ]
+Type = VarSet
+Trigger1 = 1
+var(8) = (Root,StateNo=[3010,3030])
+
+;--------------------------------------------------------------
+; 相手空中ガード制限
+;--------------------------------------------------------------
+[State 制限時間減少]
+Type = VarAdd
+Trigger1 = Var(13) > 0
+Trigger1 = Enemy,StateType = A
+var(13) = -1
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = Enemy,StateType != A
+var(13) = 5
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = Enemy,MoveType = H
+Trigger1 = Enemy,StateType = A
+var(13) = 0
+IgnoreHitPause = 1
+
+[State 保険]
+Type = VarSet
+Trigger1 = Var(13) < 0
+var(13) = 0
+IgnoreHitPause = 1
+
+;4P--------------------------------------
+[State 制限時間減少]
+Type = VarAdd
+Trigger1 = Var(14) > 0
+Trigger1 = Enemy(NumEnemy>=2),StateType = A
+var(14) = -1
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = Enemy(NumEnemy>=2),StateType != A
+var(14) = 5
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = Enemy(NumEnemy>=2),MoveType = H
+Trigger1 = Enemy(NumEnemy>=2),StateType = A
+var(14) = 0
+IgnoreHitPause = 1
+
+[State 保険]
+Type = VarSet
+Trigger1 = Var(14) < 0
+var(14) = 0
+IgnoreHitPause = 1
+
+;--------------------------------------------------------------
+; CH表示
+;--------------------------------------------------------------
+[State CH表示_下地]
+Type = Explod
+TriggerAll = Root,MoveType != H
+TriggerAll = !NumExplod(7000)
+Trigger1 = Root,Var(8)&8		;カウンター
+Trigger1 = Root,MoveHit = 1		;ヒットした瞬間
+Trigger1 = Root,NumTarget
+Trigger2 = Root,Var(8)&Floor(2.0**23 +0.5)
+Anim = 7000 +10*Var(9)
+ID = 7000
+PosType = Back
+Pos = 40, 104 +Var(0) +36*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = 105
+BindTime = -1
+PauseMoveTime = 99999999
+SuperMoveTime = 99999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State CH表示_中身]
+Type = Explod
+TriggerAll = Root,MoveType != H
+TriggerAll = !NumExplod(7001)
+Trigger1 = Root,Var(8)&8		;カウンター
+Trigger1 = Root,MoveHit = 1		;ヒットした瞬間
+Trigger1 = Root,NumTarget
+Trigger2 = Root,Var(8)&Floor(2.0**23 +0.5)
+Anim = 7001 +10*Var(9)
+ID = 7001
+PosType = Back
+Pos = 40, 104 +Var(0) +36*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = 106
+BindTime = -1
+PauseMoveTime = 99999999
+SuperMoveTime = 99999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State CH表示済み]
+Type = ParentVarAdd
+Trigger1 = Root,Var(8)&Floor(2.0**23 +0.5)
+var(8) = -Floor(2.0**23 +0.5)
+
+;--------------------------------------------------------------
+; バーストアイコン
+;--------------------------------------------------------------
+[State 台座]
+Type = Explod
+TriggerAll = RoundState >= 2
+TriggerAll = !NumExplod(7020)
+Trigger1 = !(Root,Var(8)&32)
+Anim = 7020
+ID = 7020
+PosType = Back
+Pos = 12+Var(1), 60+Var(2)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -102
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 台座削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7020)
+Trigger1 = Root,Var(8)&32
+ID = 7020
+IgnoreHitPause = 1
+
+[State 非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7020)
+Scale = 0.5*!Var(8), 0.5
+ID = 7020
+IgnoreHitPause = 1
+
+[State 中身]
+Type = Explod
+TriggerAll = RoundState >= 2
+TriggerAll = !NumExplod(7021)
+Trigger1 = !(Root,Var(8)&32)
+Anim = 7021
+ID = 7021
+PosType = Back
+Pos = 12+Var(1), 60+Var(2)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -100
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State アイコン削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7021)
+Trigger1 = Root,Var(8)&32
+ID = 7021
+IgnoreHitPause = 1
+
+[State 非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7021)
+Scale = 0.5*!Var(8), 0.5
+ID = 7021
+IgnoreHitPause = 1
+
+
+;使用不可マーク------------------------------------------------
+[State ×印]
+Type = Explod
+TriggerAll = RoundState >= 2
+TriggerAll = !NumExplod(7025)
+TriggerAll = NumExplod(7021)
+Trigger1 = Root,Var(24)
+Anim = 7025
+ID = 7025
+PosType = Back
+Pos = 12+Var(1), 60+Var(2)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -99
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State ×削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7025)
+Trigger1 = !Root,Var(24)
+ID = 7025
+IgnoreHitPause = 1
+
+[State 非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7025)
+Scale = 0.5*!Var(8), 0.5
+ID = 7025
+IgnoreHitPause = 1
+
+;--------------------------------------------------------------
+; Vアイコン
+;--------------------------------------------------------------
+[State 台座(灰)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7030)
+Anim = 7030
+ID = 7030
+PosType = Back
+Pos = 32+Var(11), 60+Var(12)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -102
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 台座非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7030)
+Scale = 0.5*(Root,Var(31)=0 && !Var(8)), 0.5
+ID = 7030
+
+[State 台座削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7030)
+Trigger1 = Root,Var(31) = 2
+ID = 7030
+
+[State 中身(灰)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7031)
+Anim = 7031
+ID = 7031
+PosType = Back
+Pos = 32+Var(11), 60+Var(12)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -100
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7031)
+Scale = 0.5*(Root,Var(31)=0 && !Var(8)), 0.5
+ID = 7031
+
+[State 削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7031)
+Trigger1 = Root,Var(31) = 2
+ID = 7031
+
+[State 台座(金)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7035)
+Anim = 7035
+ID = 7035
+PosType = Back
+Pos = 32+Var(11), 60+Var(12)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -102
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 台座非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7035)
+Scale = 0.5*(Root,Var(31)=1 && !Var(8)), 0.5
+ID = 7035
+
+[State 台座削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7035)
+Trigger1 = Root,Var(31) = 2
+ID = 7035
+
+[State 中身(灰)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7036)
+Anim = 7036
+ID = 7036
+PosType = Back
+Pos = 32+Var(11), 60+Var(12)+24*Var(10) +24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+SprPriority = -100
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 非表示]
+Type = ModifyExplod
+Trigger1 = NumExplod(7036)
+Scale = 0.5*(Root,Var(31)=1 && !Var(8)), 0.5
+ID = 7036
+
+[State 削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(7036)
+Trigger1 = Root,Var(31) = 2
+ID = 7036
+
+;--------------------------------------------------------------
+; コンゴウゲージ
+;--------------------------------------------------------------
+[State 下地]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7130)
+Anim = 7130 +5*Var(9)
+ID = 7130
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 枠1]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7100)
+Anim = 7100 +5*Var(9)
+ID = 7100
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 枠1]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7110)
+Anim = 7110 +5*Var(9)
+ID = 7110
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 枠1]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7120)
+Anim = 7120 +5*Var(9)
+ID = 7120
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 下地削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7130)
+Scale = 0.5*!Var(8),0.5
+ID = 7130
+IgnoreHitPause = 1
+
+[State 枠1(通常)削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7100)
+Scale = 0.5*(Root,Var(26)=0 && !Var(8)),0.5
+ID = 7100
+IgnoreHitPause = 1
+
+[State 枠1(金)削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7110)
+Scale = 0.5*(Root,Var(26)=1 && !Var(8)),0.5
+ID = 7110
+IgnoreHitPause = 1
+
+[State 枠1(オバヒ)削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7120)
+Scale = 0.5*(Root,Var(26)=2 && !Var(8)),0.5
+ID = 7120
+IgnoreHitPause = 1
+
+;中身--------------------------------
+[State 中身(緑)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7140)
+Anim = 7140+5*Var(9)
+ID = 7140
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 中身(緑)伸縮]
+Type = ModifyExplod
+Trigger1 = NumExplod(7140)
+Scale = IfElse( ((Root,Var(26)=[0,1]) && !Var(8))&&(Root,Var(27)*100.0/Root,Var(28)>50), 0.5*Root,Var(27)/Root,Var(28), 0), 0.5
+ID = 7140
+IgnoreHitPause = 1
+
+[State 中身(黄)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7141)
+Trigger1 = Root,Var(26) = [0,1]
+Trigger1 = Root,Var(27)*100.0/Root,Var(28) = (25,50]
+Anim = 7141+5*Var(9)
+ID = 7141
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 中身(黄)伸縮]
+Type = ModifyExplod
+Trigger1 = NumExplod(7141)
+Scale = IfElse( ((Root,Var(26)=[0,1]) && !Var(8))&&(Root,Var(27)*100.0/Root,Var(28)=(25,50]), 0.5*Root,Var(27)/Root,Var(28), 0), 0.5
+ID = 7141
+IgnoreHitPause = 1
+
+[State 中身(赤)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7142)
+Anim = 7142+5*Var(9)
+ID = 7142
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 中身(赤)伸縮]
+Type = ModifyExplod
+Trigger1 = NumExplod(7142)
+Scale = IfElse( ((Root,Var(26)=[0,1]) && !Var(8))&&(Root,Var(27)*100.0/Root,Var(28)<=25), 0.5*Root,Var(27)/Root,Var(28), 0), 0.5
+ID = 7142
+IgnoreHitPause = 1
+
+[State 中身(灰)]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7143)
+Anim = 7143+5*Var(9)
+ID = 7143
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 中身(灰)伸縮]
+Type = ModifyExplod
+Trigger1 = NumExplod(7143)
+Scale = IfElse( (Root,Var(26)=2 && !Var(8)), 0.5*Root,Var(27)/Root,Var(28), 0), 0.5
+ID = 7143
+IgnoreHitPause = 1
+
+;蓋--------------------------------------------
+[State 枠2]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7101)
+Anim = 7101 +5*Var(9)
+ID = 7101
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 枠2]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7111)
+Anim = 7111 +5*Var(9)
+ID = 7111
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 枠2]
+Type = Explod
+TriggerAll = RoundState >= 2
+Trigger1 = !NumExplod(7121)
+Anim = 7121 +5*Var(9)
+ID = 7121
+PosType = Back
+Pos = 110+Var(5) +12*Var(7), 230+Var(6)+24*Var(10) -24*Var(7)
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+BindTime = -1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+IgnoreHitPause = 1
+Facing = Facing
+
+[State 枠1(通常)削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7101)
+Scale = 0.5*(Root,Var(26)=0 && !Var(8)),0.5
+ID = 7101
+IgnoreHitPause = 1
+
+[State 枠1(金)削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7111)
+Scale = 0.5*(Root,Var(26)=1 && !Var(8)),0.5
+ID = 7111
+IgnoreHitPause = 1
+
+[State 枠1(オバヒ)削除]
+Type = ModifyExplod
+Trigger1 = NumExplod(7121)
+Scale = 0.5*(Root,Var(26)=2 && !Var(8)),0.5
+ID = 7121
+IgnoreHitPause = 1

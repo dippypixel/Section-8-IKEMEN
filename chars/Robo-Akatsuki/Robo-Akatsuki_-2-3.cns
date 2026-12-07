@@ -1,0 +1,1295 @@
+;===========================================
+[StateDef -2]
+;ステート奪取感知---------------------------------------------------
+[State 0に]
+Type = VarAdd
+Trigger1 = 1
+var(9) = GameTime
+
+;背景消滅------------------------------------------------------------
+[State 削除]
+Type = RemoveExplod
+Trigger1 = NumExplod(3005)
+Trigger1 = StateNo != [3000,3050]
+ID = 3005
+
+;214214C派生フラグ-------------------------------------------
+[State フラグOFF]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**14 +0.5)
+Trigger1 = StateNo != 2101
+var(8) = -Floor(2.0**14 +0.5)
+
+;連射飛び道具CHフラグ-------------------------------
+[State フラグOFF]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**22 +0.5)
+Trigger1 = !( Var(8)&Floor(2.0**18 +0.5) )
+Trigger1 = NumHelper(410) +NumHelper(411) +NumHelper(412) = 0
+var(8) = -Floor(2.0**22 +0.5)
+
+;------------------------------------------------------
+[State 断末魔]
+Type = PlaySnd
+TriggerAll = !Alive
+Trigger1 = !(Var(8)&Floor(2.0**21 +0.5))
+Trigger1 = Var(8) := (Var(8)|Floor(2.0**21 +0.5))
+Value = 11, 1 +100*(Var(26)=1)
+Channel = 1
+
+;エフェクト-----------------------------------------------------------------
+[State オーラ]
+Type = Explod
+Trigger1 = RoundState = 2
+Trigger1 = Var(26) = 1
+Trigger1 = GameTime%60 = 0
+Trigger1 = StateNo != [3000,3050]
+Anim = 4100
+Pos = 0,0
+BindTime = 1
+Scale = 0.5, 0.5
+SprPriority = 7
+OwnPal = 1
+IgnoreHitPause = 1
+
+[State エフェクト消去]
+Type = RemoveExplod
+TriggerAll = NumExplod(1600)
+Trigger1= StateNo != [1600,1650]
+ID = 1600
+
+[State エフェクト消去]
+Type = RemoveExplod
+TriggerAll = NumExplod(1660)
+Trigger1= StateNo != 1660
+ID = 1660
+
+;トレーニングモード判定---------------------------------------------------
+[State 判定]
+Type = VarSet
+Trigger1 = !(Var(8)&128)
+Trigger1 = P2Name = "Training"
+var(8) = (Var(8)|128|256)
+
+[State 判定]
+Type = LifeSet
+Trigger1 = RoundState < 2
+Trigger1 = !(Var(8)&128)
+Value = 0
+
+[State 判定]
+Type = VarSet
+Trigger1 = RoundState < 2
+Trigger1 = !(Var(8)&256)
+var(8) = (Var(8) | 128*(Life>0) | 256)
+
+[State 判定]
+Type = LifeSet
+Trigger1 = RoundState < 2
+Value = LifeMax
+
+;トレモ特典-------------------------------------------------------
+[State バースト使い放題]
+Type = VarAdd
+TriggerAll = Var(8)&128
+TriggerAll = Var(8)&32
+Trigger1 = !NumHelper(7000)
+Trigger2 = Helper(7000),Var(3)
+var(8) = -32
+
+;HitDef関数化-----------------------------------------------
+[State ヒット音対応テーブル]
+Type = Null
+Trigger1 = Var(45) := 0 || 1
+Trigger1 = Var(46) := 0 || 1
+Trigger1 = Var(47) := 1 || 1
+Trigger1 = Var(48) := 1 || 1
+Trigger1 = Var(49) := 2 || 1
+Trigger1 = 0
+
+;バースト使用可否--------------------------------------------
+[State バースト使用不可状況検出]
+Type = VarSet
+TriggerAll = Var(24) := 0 || 1
+Trigger1 = Var(9)
+Trigger2 = Enemy(0),HitDefAttr = SCA, HA, HT
+Trigger3 = Enemy(NumEnemy>=2),HitDefAttr = SCA, HA, HT
+var(24) = 1
+IgnoreHitPause = 1
+
+;疑似ヒットストップ-----------------------------------------------------
+[State 残り時間]
+Type = VarAdd
+Trigger1 = Var(14)
+var(14) = -1
+
+;バクステ使用制限---------------------------------------------------------------
+[State 制限時間減少]
+Type = VarAdd
+Trigger1 = Var(32) > 0
+var(32) = -1
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = StateNo = 5120
+var(32) = 6
+IgnoreHitPause = 1
+
+[State 保険]
+Type = VarSet
+Trigger1 = Var(32) < 0
+var(32) = 0
+IgnoreHitPause = 1
+
+;空中ガード制限---------------------------------------------------------------
+[State 制限時間減少]
+Type = VarAdd
+Trigger1 = Var(33) > 0
+Trigger1 = StateType = A
+var(33) = -1
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = StateType != A
+var(33) = 5
+IgnoreHitPause = 1
+
+[State 制限時間]
+Type = VarSet
+Trigger1 = MoveType = H
+Trigger1 = StateType = A
+var(33) = 0
+IgnoreHitPause = 1
+
+[State 保険]
+Type = VarSet
+Trigger1 = Var(33) < 0
+var(33) = 0
+IgnoreHitPause = 1
+
+[State 空ガ不可]
+Type = AssertSpecial
+TriggerAll = Var(33) > 0
+Trigger1 = StateNo = 40
+Trigger2 = StateNo = 60
+Flag = NoStandGuard
+IgnoreHitPause = 1
+
+[State 空ガ不可]
+Type = AssertSpecial
+Trigger1 = Var(33) > 0
+Flag = NoAirGuard
+IgnoreHitPause = 1
+
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+TriggerAll = !Var(9)	;ステートを奪われていない
+Trigger1 = Var(10) > 0
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+Trigger1 = !(Var(8)&1)
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 1
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+
+;床/壁叩き付けエフェクト-------------------------------------------------
+[State 壁]
+Type = Explod
+TriggerAll = NumTarget
+Trigger1 = Target,StateNo = 5612
+Trigger1 = Target,MoveType = H
+Trigger1 = Target,StateType = A
+Trigger1 = Target,Time = 1
+Anim = 4210
+PosType = Left
+Pos = Ceil(Target,ScreenPos X) -Target,Facing*20, Ceil(Target,ScreenPos Y) +Ceil(0.8*Target,Const(Size.Mid.Pos.Y))
+OwnPal = 1
+BindTime = 1
+Facing = Target,Facing
+SprPriority = -5
+Scale = 0.5, 0.5
+
+;投げハメ防止-----------------------------------------------------------
+[State 無敵時間減少]
+Type = VarAdd
+Trigger1 = P2MoveType != H
+Trigger1 = Var(11) > 0
+var(11) = -1
+IgnoreHitPause = 1
+
+[State 相手投げ無敵時間]
+Type = VarSet
+Trigger1 = P2MoveType = H
+;Trigger2 = P2StateNo = 5120
+var(11) = 6
+IgnoreHitPause = 1
+
+[State 保険]
+Type = VarSet
+Trigger1 = Var(11) < 0
+var(11) = 0
+IgnoreHitPause = 1
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+Trigger1 = !(StateNo=800 && MoveHit)
+Trigger1 = StateNo != 801
+Trigger1 = !(StateNo=850 && MoveHit)
+Trigger1 = StateNo != 851
+Trigger2 = AnimTime = -1
+var(8) = -8
+IgnoreHitPause = 0
+
+;特殊ガードライフ処理--------------------------------------------
+[State ライフ記憶]
+Type = VarSet
+Trigger1 = StateNo != [120,159]	;ガードしていない時
+Trigger2 = !Var(21)		;通常ガードの時
+var(22) = Life
+IgnoreHitPause = 1
+
+;A連フラグリセット---------------------------------------------------------
+[State リセット]
+Type = VarAdd
+Trigger1 = Var(8)&Floor(2.0**13 +0.5)
+Trigger1 = Ctrl
+var(8) = -Floor(2.0**13 +0.5)
+
+;空中行動回数リセット-------------------------------------------------------
+[State 回数リセット]
+Type = VarAdd
+Trigger1 = Var(8)&4
+Trigger1 = StateType != A
+var(8) = -4
+
+;ハイジャンプフラグ------------------------------------------------------------
+[State リセット]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**30 +0.5)	;フラグが立っていて
+Trigger1 = StateNo != 60	;HJ移行以外の
+Trigger1 = StateType != A	;地上
+Trigger2 = MoveType = H		;食らった
+Trigger2 = !GetHitVar(Guarded)	;ガードでない
+var(8) = -Floor(2.0**30 +0.5)	;リセット
+IgnoreHitPause = 1
+
+;空中ジャンプ暴発防止------------------------------------------------------------
+[State リセット]
+Type = VarAdd
+TriggerAll = Var(8)&2	;フラグが立っていて
+Trigger1 = StateType != A	;地上に降りたら
+var(8) = -2		;リセット
+IgnoreHitPause = 1
+
+[State 入力受付フラグ]
+Type = VarSet
+TriggerAll = !Var(59)
+TriggerAll = !(Var(8)&2)		;フラグが立っていない時
+TriggerAll = Command != "holdup"	;上を入力してない状態になって
+Trigger1 = StateType = A	;ジャンプ中
+var(8) = (Var(8)|2)			;フラグON
+IgnoreHitPause = 1
+
+[State 入力受付フラグ(AI)]
+Type = VarSet
+TriggerAll = Var(59)
+TriggerAll = !(Var(8)&2)	;フラグが立っていない時
+Trigger1 = StateType = A	;ジャンプ中
+var(8) = (Var(8)|2)			;フラグON
+IgnoreHitPause = 1
+
+;コンボ補正-------------------------------------------------------------------------
+;基準値管理---------------------------------------------
+[State コンボが切れた]
+Type = VarAdd
+TriggerAll = Var(8)&1024
+Trigger1 = !NumTarget
+Trigger1 = P2MoveType != H
+Trigger1 = Var(0) := 0 || 1
+var(8) = -1024
+
+[State 初段補正]
+Type = Null
+TriggerAll = !(Var(8)&1024)
+TriggerAll = NumTarget
+TriggerAll = MoveHit = 1
+TriggerAll = Var(8) := (Var(8)|1024) || 1
+Trigger1 = StateNo=200 || StateNo=600 || StateNo=610 || StateNo=2000
+Trigger1 = Var(0) := 2*2 && 0
+Trigger2 = StateNo=210 || (StateNo=[1400,1470])
+Trigger2 = Var(0) := 3*2 && 0
+Trigger3 = StateNo=2100
+Trigger3 = Var(0) := 4*2 && 0
+Trigger4 = StateNo=231 || StateNo=400
+Trigger4 = Var(0) := 5*2 && 0
+
+[State 中継補正]
+Type = VarAdd
+TriggerAll = NumTarget
+TriggerAll = MoveHit = 1
+TriggerAll = Var(0) := (Var(0) +1*2)	;基本的に1Hit分は増える
+Trigger1 = StateNo=200 || StateNo=[1400,1470]
+Trigger1 = Var(15) := 1*2
+Trigger2 = StateNo=202 || StateNo=231 || StateNo=430
+Trigger2 = Var(15) := 2*2
+Trigger3 = StateNo=2000
+Trigger3 = Var(15) := 4*2
+Trigger4 = StateNo=2100	;ラッシュ部分は補正無し
+Trigger4 = Var(15) := -1*2
+Trigger5 = StateNo=230 || StateNo=2101
+Trigger5 = Var(15) := 9*2
+var(0) = Var(15)
+
+[State 中継補正(投げ)]
+Type = VarAdd
+TriggerAll = NumTarget
+Trigger1 = StateNo = 803
+Trigger1 = AnimElem = 6
+Trigger1 = Var(15) := 11*2
+Trigger2 = StateNo = 852
+Trigger2 = Time = 4
+Trigger2 = Var(15) := 12*2
+var(0) = Var(15)
+
+[State 同技フラグリセット]
+Type = VarSet
+TriggerAll = Var(18)
+Trigger1 = !NumTarget
+Trigger1 = P2MoveType != H
+Trigger1 = !(Var(8)&1024)
+var(18) = 0
+
+[State 同技補正]
+Type = VarAdd
+TriggerAll = NumTarget
+TriggerAll = Time = 1
+TriggerAll = Var(15) := 1	;基本値：1
+Trigger1 = StateNo = 200	;5A
+Trigger1 = Var(18)&Floor(2.0**0 +0.5)
+Trigger2 = StateNo = 201	;A-2
+Trigger2 = Var(18)&Floor(2.0**1 +0.5)
+Trigger3 = StateNo = 202	;A-3
+Trigger3 = Var(18)&Floor(2.0**2 +0.5)
+Trigger4 = StateNo = 210	;5B
+Trigger4 = Var(18)&Floor(2.0**3 +0.5)
+Trigger5 = StateNo = 220	;5C
+Trigger5 = Var(18)&Floor(2.0**4 +0.5)
+Trigger5 = Var(15) := 20*2
+Trigger6 = StateNo = 230	;5X
+Trigger6 = Var(18)&Floor(2.0**5 +0.5)
+Trigger6 = Var(15) := 100*2 || 1
+Trigger7 = StateNo = 231	;5X-2
+Trigger7 = Var(18)&Floor(2.0**6 +0.5)
+Trigger8 = StateNo = 400	;2A
+Trigger8 = Var(18)&Floor(2.0**7 +0.5)
+Trigger9 = StateNo = 410	;2B
+Trigger9 = Var(18)&Floor(2.0**8 +0.5)
+Trigger9 = Var(15) := 15*2 || 1
+Trigger10 = StateNo = 420	;2C
+Trigger10 = Var(18)&Floor(2.0**9 +0.5)
+Trigger10 = Var(15) := 20*2
+Trigger11 = StateNo = 430	;2X
+Trigger11 = Var(18)&Floor(2.0**10 +0.5)
+Trigger12 = StateNo = 600	;JA
+Trigger12 = Var(18)&Floor(2.0**11 +0.5)
+Trigger13 = StateNo = 610	;JB
+Trigger13 = Var(18)&Floor(2.0**12 +0.5)
+Trigger14 = StateNo = 620	;JC
+Trigger14 = Var(18)&Floor(2.0**13 +0.5)
+Trigger15 = StateNo = 630	;JX
+Trigger15 = Var(18)&Floor(2.0**14 +0.5)
+Trigger16 = StateNo = 1000	;236A
+Trigger16 = Var(18)&Floor(2.0**15 +0.5)
+Trigger17 = StateNo = 1050	;J236A
+Trigger17 = Var(18)&Floor(2.0**16 +0.5)
+Trigger18 = StateNo = 1100	;236B
+Trigger18 = Var(18)&Floor(2.0**17 +0.5)
+Trigger19 = StateNo = 1500	;236C
+Trigger19 = Var(18)&Floor(2.0**18 +0.5)
+Trigger29 = StateNo = 1030	;236AX
+Trigger29 = Var(18)&Floor(2.0**28 +0.5)
+Trigger29 = Var(15) := 10*2
+Trigger30 = StateNo = 1080	;J236AX
+Trigger30 = Var(18)&Floor(2.0**29 +0.5)
+Trigger30 = Var(15) := 10*2
+Trigger31 = StateNo = 1130	;236BX
+Trigger31 = Var(18)&Floor(2.0**30 +0.5)
+Trigger20 = StateNo = 1200	;214A
+Trigger20 = Var(18)&Floor(2.0**19 +0.5)
+Trigger21 = StateNo = 1400	;214B
+Trigger21 = Var(18)&Floor(2.0**20 +0.5)
+Trigger21 = Var(15) := 10*2
+Trigger22 = StateNo = 1410	;214C
+Trigger22 = Var(18)&Floor(2.0**21 +0.5)
+Trigger22 = Var(15) := 10*2
+Trigger23 = StateNo = 1450	;J214B
+Trigger23 = Var(18)&Floor(2.0**22 +0.5)
+Trigger23 = Var(15) := 10*2
+Trigger24 = StateNo = 1460	;J214C
+Trigger24 = Var(18)&Floor(2.0**23 +0.5)
+Trigger24 = Var(15) := 10*2
+Trigger32 = StateNo = 1230	;214AX
+Trigger32 = Var(18)&Floor(2.0**31 +0.5)
+Trigger25 = StateNo = 1320	;22C
+Trigger25 = Var(18)&Floor(2.0**24 +0.5)
+Trigger26 = StateNo = 2000	;214214A
+Trigger26 = Var(18)&Floor(2.0**25 +0.5)
+Trigger27 = StateNo = 2050	;J214214A
+Trigger27 = Var(18)&Floor(2.0**26 +0.5)
+Trigger28 = StateNo = 2100	;214214C
+Trigger28 = Var(18)&Floor(2.0**27 +0.5)
+var(0) = Var(15)
+
+[State 同技補正フラグ]
+Type = VarSet
+TriggerAll = NumTarget
+TriggerAll = MoveHit = 1
+Trigger1 = StateNo = 200	;5A
+Trigger1 = Var(15) := Floor(2.0**0 +0.5) || 1
+Trigger2 = StateNo = 201	;A-2
+Trigger2 = Var(15) := Floor(2.0**1 +0.5) || 1
+Trigger3 = StateNo = 202	;A-3
+Trigger3 = Var(15) := Floor(2.0**2 +0.5) || 1
+Trigger4 = StateNo = 210	;5B
+Trigger4 = Var(15) := Floor(2.0**3 +0.5) || 1
+Trigger5 = StateNo = 220	;5C
+Trigger5 = Var(15) := Floor(2.0**4 +0.5) || 1
+Trigger6 = StateNo = 230	;5X
+Trigger6 = Var(15) := Floor(2.0**5 +0.5) || 1
+Trigger7 = StateNo = 231	;5X-2
+Trigger7 = Var(15) := Floor(2.0**6 +0.5) || 1
+Trigger8 = StateNo = 400	;2A
+Trigger8 = Var(15) := Floor(2.0**7 +0.5) || 1
+Trigger9 = StateNo = 410	;2B	(※飛び道具)
+Trigger9 = Var(15) := Floor(2.0**8 +0.5) || 1
+Trigger10 = StateNo = 420	;2C
+Trigger10 = Var(15) := Floor(2.0**9 +0.5) || 1
+Trigger11 = StateNo = 430	;2X
+Trigger11 = Var(15) := Floor(2.0**10 +0.5) || 1
+Trigger12 = StateNo = 600	;JA
+Trigger12 = Var(15) := Floor(2.0**11 +0.5) || 1
+Trigger13 = StateNo = 610	;JB
+Trigger13 = Var(15) := Floor(2.0**12 +0.5) || 1
+Trigger14 = StateNo = 620	;JC
+Trigger14 = Var(15) := Floor(2.0**13 +0.5) || 1
+Trigger15 = StateNo = 630	;JX
+Trigger15 = Var(15) := Floor(2.0**14 +0.5) || 1
+Trigger16 = StateNo = 1000	;236A	(※飛び道具)
+Trigger16 = Var(15) := Floor(2.0**15 +0.5) || 1
+Trigger17 = StateNo = 1050	;J236A	(※飛び道具)
+Trigger17 = Var(15) := Floor(2.0**16 +0.5) || 1
+Trigger18 = StateNo = 1100	;236B	(※飛び道具)
+Trigger18 = Var(15) := Floor(2.0**17 +0.5) || 1
+Trigger19 = StateNo = 1500	;236C	(※飛び道具)
+Trigger19 = Var(15) := Floor(2.0**18 +0.5) || 1
+Trigger29 = StateNo = 1030	;236AX	(※飛び道具)
+Trigger29 = Var(15) := Floor(2.0**28 +0.5) || 1
+Trigger30 = StateNo = 1080	;J236AX	(※飛び道具)
+Trigger30 = Var(15) := Floor(2.0**29 +0.5) || 1
+Trigger31 = StateNo = 1130	;236BX	(※飛び道具)
+Trigger31 = Var(15) := Floor(2.0**30 +0.5) || 1
+Trigger20 = StateNo = 1200	;214A	(※飛び道具)
+Trigger20 = Var(15) := Floor(2.0**19 +0.5)
+Trigger21 = StateNo = 1400	;214B
+Trigger21 = Var(15) := Floor(2.0**20 +0.5)
+Trigger22 = StateNo = 1410	;214C
+Trigger22 = Var(15) := Floor(2.0**21 +0.5)
+Trigger23 = StateNo = 1450	;J214B
+Trigger23 = Var(15) := Floor(2.0**22 +0.5)
+Trigger24 = StateNo = 1460	;J214C
+Trigger24 = Var(15) := Floor(2.0**23 +0.5)
+Trigger32 = StateNo = 1230	;214AX	(※飛び道具)
+Trigger32 = Var(15) := Floor(2.0**31 +0.5)
+Trigger25 = StateNo = 1320	;22C	(※飛び道具)
+Trigger25 = Var(15) := Floor(2.0**24 +0.5)
+Trigger26 = StateNo = 2000	;214214A
+Trigger26 = Var(15) := Floor(2.0**25 +0.5)
+Trigger27 = StateNo = 2050	;J214214A
+Trigger27 = Var(15) := Floor(2.0**26 +0.5)
+Trigger28 = StateNo = 2100	;214214C
+Trigger28 = Var(15) := Floor(2.0**27 +0.5)
+var(18) = ( Var(18) | Var(15) )
+
+[State 非負]
+Type = VarSet
+Trigger1 = Var(0) < 0
+var(0) = 0
+
+;----------------------------------------------------------------
+[State コンボ補正]
+Type = Null
+TriggerAll = Var(15) := Floor(Var(0)/2.0 +0.05) || 1
+Trigger1 = Var(15) = [0,12]
+Trigger1 = FVar(3) := ( 1.00 -0.04*Var(15) ) && 0
+Trigger2 = Var(15) = [13,37]
+Trigger2 = FVar(3) := ( 0.50 -0.02*( Var(15) -13) ) && 0
+Trigger3 = Var(15) >= 38
+Trigger3 = FVar(3) := 0
+
+[State キャラコンボレート]
+Type = VarSet
+TriggerAll = FVar(4) := 1.00 || 1
+Trigger1 = (Var(8)&1024)
+fvar(4) = IfElse( Var(26)=1, 0.65, 0.55)
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = IfElse( (StateNo=[2000,2200]), 1.2, 1.1)
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = FVar(3)*FVar(4)*FVar(7)
+
+;ゲージ関連-----------------------------------------------------------
+[State 回収制限時間]
+Type = VarAdd
+Trigger1 = Var(25) > 0
+var(25) = -1
+
+[State 回収制限時間]
+Type = VarSet
+TriggerAll = Time = 1
+Trigger1 = StateNo = [750,751]	;RC
+Trigger2 = StateNo = [900,910]	;ガーキャン
+Trigger3 = StateNo = 2000
+Trigger4 = StateNo = 2050
+Trigger5 = StateNo = 2100
+Trigger6 = StateNo = 2102
+var(25) = 180
+
+[State 回収制限フラグリセット]
+Type = VarAdd
+TriggerAll = Var(8)&64
+Trigger1 = !NumTarget
+Trigger1 = P2MoveType != H
+var(8) = -64
+
+[State 回収制限フラグ]
+Type = VarSet
+TriggerAll = !(Var(8)&1024)
+TriggerAll = MoveHit = 1
+TriggerAll = NumTarget
+Trigger1 = StateNo = [900,910]	;ガーキャン
+Trigger2 = StateNo = 2000
+Trigger3 = StateNo = 2050
+Trigger4 = StateNo = 2100
+var(8) = (Var(8)|64)
+
+[State 自分]
+Type = VarSet
+Trigger1 = 1
+fvar(1) = 1.3*IfElse( Var(25)||(Var(8)&64), 0.1, 1.0)
+
+[State 相手]
+Type = VarSet
+Trigger1 = 1
+fvar(2) = 0.65
+
+;コンゴウゲージ--------------------------------
+[State 最大値]
+Type = VarSet
+Trigger1 = !Var(28)
+var(28) = 60000
+IgnoreHitPause = 1
+
+[State 初期値]
+Type = VarSet
+Trigger1 = RoundState = [0,1]
+var(27) = Var(28)
+IgnoreHitPause = 1
+
+[State 自然回復]
+Type = VarAdd
+TriggerAll = RoundState = 2
+TriggerAll = Var(27) < Var(28)
+Trigger1 = Var(26) = 0
+var(27) = 100
+IgnoreHitPause = 1
+
+[State 自動減少]
+Type = VarAdd
+TriggerAll = RoundState = 2
+TriggerAll = Var(27) > 0
+Trigger1 = Var(26) = 1
+Trigger1 = StateNo != [3010,3050]	;演出特例
+Trigger1 = StateNo != 5150		;演出特例
+var(27) = -27
+IgnoreHitPause = 1
+
+[State 自然回復(オバヒ)]
+Type = VarAdd
+TriggerAll = RoundState = 2
+TriggerAll = Var(27) < Var(28)
+Trigger1 = Var(26) = 2
+Trigger1 = StateNo != [3010,3050]	;演出特例
+Trigger1 = StateNo != 5150		;演出特例
+var(27) = 50
+IgnoreHitPause = 1
+
+[State 上限]
+Type = VarSet
+Trigger1 = Var(27) > Var(28)
+var(27) = Var(28)
+IgnoreHitPause = 1
+
+[State 下限]
+Type = VarSet
+Trigger1 = Var(27) < 0
+var(27) = 0
+IgnoreHitPause = 1
+
+[State 特例で0にならない]
+Type = VarSet
+TriggerAll = Var(27) < 1
+Trigger1 = StateNo = [2000,2055]
+Trigger2 = StateNo = [2100,2103]
+Trigger3 = StateNo = 1320
+Trigger3 = AnimElemTime(11) < 0
+var(27) = 1
+IgnoreHitPause = 1
+
+[State 強制解除]
+Type = PlaySnd
+Trigger1 = Var(26) = 1
+Trigger1 = Var(27) = 0
+Trigger1 = Var(26) := 2
+Value = 1311, Random%3
+Channel = 1
+IgnoreHitPause = 1
+
+[State トレモ]
+Type = VarSet
+Trigger1 = Var(27) = 0
+Trigger1 = NumHelper(7000)
+Trigger1 = Helper(7000),Var(4)
+var(27) = Var(28)
+IgnoreHitPause = 1
+
+[State トレモ]
+Type = VarSet
+Trigger1 = Var(26) = 2
+Trigger1 = NumHelper(7000)
+Trigger1 = Helper(7000),Var(4)
+Trigger1 = StateNo != [3010,3050]	;演出特例
+Trigger1 = StateNo != 5150		;演出特例
+var(26) = 0
+IgnoreHitPause = 1
+
+[State オバヒ復帰]
+Type = VarSet
+Trigger1 = Var(26) = 2
+Trigger1 = Var(27) = Var(28)
+var(26) = 0
+IgnoreHitPause = 1
+
+[State ]
+Type = DisplayToclipBoard
+Trigger1 = 0
+Text  = "%d"
+Params = Var(13)
+
+;Vアイコンフラグ--------------------------------------------------------
+[State 使用可能]
+Type = VarSet
+TriggerAll = Var(31) = 0
+Trigger1 = NumEnemy = 1
+Trigger1 = (Enemy,Life*100.0)/(Enemy,LifeMax*1.0) <= 25.0
+Trigger2 = NumEnemy = 2
+Trigger2 = !Enemy(1),Alive
+Trigger2 = (Enemy(0),Life*100.0)/(Enemy(0),LifeMax*1.0) <= 25.0
+Trigger3 = NumEnemy = 2
+Trigger3 = !Enemy(0),Alive
+Trigger3 = (Enemy(1),Life*100.0)/(Enemy(1),LifeMax*1.0) <= 25.0
+var(31) = 1
+
+[State 使用不能]
+Type = VarSet
+TriggerAll = Var(31) = 1
+Trigger1 = Var(26) = 2
+var(31) = 0
+
+[State 使用不能]
+Type = VarSet
+TriggerAll = Var(31) = 1
+Trigger1 = (Enemy,Life*100.0)/(Enemy,LifeMax*1.0) > 25.0
+Trigger2 = (Enemy(NumEnemy=2),Life*100.0)/(Enemy(NumEnemy=2),LifeMax*1.0) > 25.0
+var(31) = 0
+
+;シマカゼキャンセル判定--------------------------------------
+[State Ctrl]
+Type = VarAdd
+TriggerAll = StateNo != [1600,1699]
+TriggerAll = Var(8) := ( Var(8) | Floor(2.0**25 +0.5) )
+Trigger1 = !Ctrl
+var(8) = -Floor(2.0**25 +0.5)
+
+[State ]
+Type = DisplayToclipBoard
+Trigger1 = 0
+Text  = "%d"
+Params = !!(Var(8)&Floor(2.0**25 +0.5))
+
+;硬直補正---------------------------------------------------------
+[State しゃがみ補正]
+Type = VarSet
+Trigger1 = 1
+var(12) = 2*(P2StateType=C)
+
+[State 受け身不能時間減少補正]
+Type = Null
+TriggerAll = Var(15) := Floor(Var(0)/2.0 +0.05) || 1
+Trigger1 = Var(15) < 12
+Trigger1 = Var(13) := 0
+Trigger2 = Var(15) = [12,15]
+Trigger2 = Var(13) := 2 && 0
+Trigger3 = Var(15) = [16,17]
+Trigger3 = Var(13) := 3 && 0
+Trigger4 = Var(15) = [18,22]
+Trigger4 = Var(13) := ( Var(15) -14 ) && 0
+Trigger5 = Var(15) = [23,33]
+Trigger5 = Var(13) := ( 10 +2*( Var(15) -23 ) ) && 0
+Trigger6 = Var(15) >= 34
+Trigger6 = Var(13) := 9999 && 0
+
+;ガーキャン始動フラグ-------------------------------------------
+[State フラグON]
+Type = VarSet
+Trigger1 = StateNo = 900
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+var(8) = ( Var(8)|Floor(2.0**24 +0.5) )
+
+[State フラグOFF]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**24 +0.5)
+Trigger1 = !NumTarget
+Trigger1 = P2MoveType != H
+var(8) = -Floor(2.0**24 +0.5)
+
+;ヒット時1回のみ処理実行済みフラグ--------------------------------------------
+[State 実行済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+var(8) = (Var(8)|1)
+IgnoreHitPause = 1
+
+;===========================================
+[StateDef -3]
+;汎用ヘルパー---------------------------------
+[State 汎用ヘルパー]	;各種ゲージ管理＆コンフィグ
+Type = Helper
+Trigger1 = !NumHelper(7000)
+ID = 7000
+StateNo = 7000
+PosType = Front
+Pos = 0, 0
+Facing = 1
+OwnPal = 1
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+
+;先行入力---------------------------------------
+[State 先行入力認識用]
+Type = Helper
+Trigger1 = !NumHelper(7100)
+Trigger1 = !IsHelper
+StateNo = 7100
+ID = 7100
+Pos = 0,9999
+Name = "Command"
+KeyCtrl = 1
+PauseMoveTime = 99999999
+SuperMoveTime = 99999999
+
+;-----------------------------------------------------------------------------
+;AI
+;-----------------------------------------------------------------------------
+;AIスイッチヘルパー------------------------------
+[State AI起動用ヘルパー]
+Type = Helper
+Trigger1 = !NumHelper(10000)
+Trigger1 = RoundState = 2
+Trigger1 = Alive
+Trigger1 = !Var(59)
+Trigger1 = (PrevStateNo = [190,191]) || (PrevStateNo = 5900)
+Trigger1 = StateNo = 0
+Trigger1 = Ctrl
+HelperType = Normal
+StateNo = 10000
+ID = 10000
+Pos = 9999, 9999
+KeyCtrl = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+
+[State セーフティ]
+Type = ChangeState
+Trigger1= IsHelper(10000)
+Trigger1= StateNo != 10000
+Value = 10000
+
+;AIスイッチ--------------------------------
+[State AIスイッチON]
+Type = VarSet
+TriggerAll = !Var(59)
+TriggerAll = NumHelper(7000)
+TriggerAll = Helper(7000),Var(15)
+TriggerAll = RoundState = [1,2]
+Trigger1 = (Command = "AI00") || (Command = "AI01") || (Command = "AI02") || (Command = "AI03") || (Command = "AI04")
+Trigger2 = (Command = "AI05") || (Command = "AI06") || (Command = "AI07") || (Command = "AI08") || (Command = "AI09")
+Trigger3 = (Command = "AI10") || (Command = "AI11") || (Command = "AI12") || (Command = "AI13") || (Command = "AI14")
+Trigger4 = (Command = "AI15") || (Command = "AI16") || (Command = "AI17") || (Command = "AI18") || (Command = "AI19")
+Trigger5 = (Command = "AI20") || (Command = "AI21") || (Command = "AI22") || (Command = "AI23") || (Command = "AI24")
+Trigger6 = (Command = "AI25") || (Command = "AI26") || (Command = "AI27") || (Command = "AI28") || (Command = "AI29")
+Trigger7 = (Command = "AI30") || (Command = "AI31") || (Command = "AI32") || (Command = "AI33") || (Command = "AI34")
+Trigger8 = (Command = "AI35") || (Command = "AI36") || (Command = "AI37") || (Command = "AI38") || (Command = "AI39")
+Trigger9 = (Command = "AI40") || (Command = "AI41") || (Command = "AI42") || (Command = "AI43") || (Command = "AI44")
+Trigger10 = (Command = "AI45") || (Command = "AI46") || (Command = "AI47") || (Command = "AI48") || (Command = "AI49")
+Trigger11 = Command = "AI50"
+Trigger12 = NumHelper(10000)
+Trigger13 = Helper(10000),Var(59)
+Trigger14 = Helper(7000),Var(15) = 2
+var(59) = 1
+
+[State AI補助ヘルパー1]	;ガード補助＆各種記憶
+Type = Helper
+Trigger1 = !NumHelper(10010)
+Trigger1 = RoundState = 2
+Trigger1 = Var(59) || (Var(52)&2)
+ID = 10010
+StateNo = 10010
+PosType = P1
+Pos = 0, 0
+Facing = -1
+SuperMoveTime = 0		;999999
+PauseMoveTime = 0	;999999
+
+[State AI補助ヘルパー2]	;ステージ端検出
+Type = Helper
+Trigger1 = !NumHelper(10020)
+ID = 10020
+StateNo = 10020
+PosType = P1
+Pos = 0, 0
+Facing = -1
+SuperMoveTime = 999999
+PauseMoveTime = 999999
+
+;直ガ処理-----------------------------------------
+[State カウント進行]
+Type = VarAdd
+Trigger1 = Var(20) > 0
+var(20) = 1
+IgnoreHitPause = 1
+
+[State リセット]
+Type = VarSet
+TriggerAll = Var(20) > 39
+Trigger1 = !Var(59)
+Trigger1 = Command != "holdback"
+var(20) = 0
+
+[State カウント開始]
+Type = VarSet
+TriggerAll = !Var(20)
+TriggerAll = StateNo != [140,159]
+TriggerAll = !Var(59)
+Trigger1 = Command = "back"
+Trigger2 = Command = "downback"
+var(20) = 1
+
+[State 再使用不能カウント開始]
+Type = VarSet
+TriggerAll = Var(20) = [1,8]
+Trigger1 = Command != "holdback"
+var(20) = 9
+
+;ステート奪取感知---------------------------------------------------
+[State 代入]
+Type = VarSet
+Trigger1 = 1
+var(9) = -GameTime
+
+;ダメージボイス---------------------------------------------------------------
+[State 保険]
+Type = VarSet
+Trigger1 = Var(19) < 0
+var(19) = 0
+IgnoreHitPause = 1
+
+[State 連続再生防止]
+Type = VarAdd
+Trigger1 = Var(19) > 0
+var(19) = -1
+IgnoreHitPause = 1
+
+[State 弱]
+Type = PlaySnd
+TriggerAll = Var(19) = 0
+TriggerAll = RoundState = 2
+TriggerAll = Alive
+TrigeerAll = MoveType = H
+TriggerAll = GetHitVar(Damage)
+TriggerAll = !GetHitVar(Guarded)
+Trigger1 = GetHitVar(AnimType) = 0
+Trigger1 = Var(19) := IfElse( Var(26)=1, 50, 20)
+Value = 5000, 100*(Var(26)=1)+(Random%IfElse( Var(26)=1, 1, 3))
+Channel = 1
+
+[State 中]
+Type = PlaySnd
+TriggerAll = Var(19) = 0
+TriggerAll = RoundState = 2
+TriggerAll = Alive
+TrigeerAll = MoveType = H
+TriggerAll = GetHitVar(Damage)
+TriggerAll = !GetHitVar(Guarded)
+Trigger1 = GetHitVar(AnimType) = 1
+Trigger1 = Var(19) := IfElse( Var(26)=1, 50, 40)
+Value = 5010, 100*(Var(26)=1)+(Random%IfElse( Var(26)=1, 1, 4))
+Channel = 1
+
+[State 強とか]
+Type = PlaySnd
+TriggerAll = Var(19) = 0
+TriggerAll = RoundState = 2
+TriggerAll = Alive
+TrigeerAll = MoveType = H
+TriggerAll = GetHitVar(Damage)
+TriggerAll = !GetHitVar(Guarded)
+Trigger1 = GetHitVar(AnimType) != [0,1]
+Trigger1 = Var(19) := 60
+Value = 5020, 100*(Var(26)=1)+(Random%IfElse( Var(26)=1, 1, 3))
+Channel = 1
+
+[State 復帰]
+Type = PlaySnd
+TriggerAll = Time = 1
+Trigger1 = StateNo = [5120,5140]
+Trigger2 = StateNo = [5201,5220]
+Value = 5120, 0
+Channel = 1
+
+[State ガードボイス]
+Type = PlaySnd
+TriggerAll = Var(19) = 0
+TriggerAll = Alive
+TriggerAll = Time = 1
+TriggerAll = Random%2
+Trigger1 = StateNo=150 || StateNo=152 || StateNo=154
+Trigger1 = Var(19) := IfElse( Var(26)=1, 60, 40)
+Value = 150, 100*(Var(26)=1)+Random%3
+Channel = 1
+
+;ヒット時1回のみ処理実行済みフラグ--------------------------------------------
+[State 未実行]
+Type = VarAdd
+TriggerAll = Var(8)&1
+Trigger1 = MoveContact != 1
+var(8) = -1
+
+;タッグ用EnemyNear正常化スイッチ--------------------------------------------
+[State タッグ用生死判別]
+Type = VarSet
+Trigger1 = NumEnemy = 2
+var(1) = !EnemyNear,Alive
+IgnoreHitPause = 1
+
+;自動直ガ判定------------------------------------------------------
+[State 固め継続時間]
+Type = VarAdd
+Trigger1 = StateNo = [150,155]
+Trigger1 = !Ctrl
+var(16) = 1
+
+[State 固め継続時間リセット]
+Type = VarSet
+Trigger1 = StateNo != [150,155]
+Trigger2 = Ctrl
+var(16) = 0
+
+[State 自動直ガフラグ]
+Type = VarSet
+TriggerAll = !(Var(8)&2048)
+Trigger1 = Var(16) >= 360
+var(8) = (Var(8)|2048)
+
+[State 自動直ガフラグOFF]
+Type = VarAdd
+TriggerAll = Var(8)&2048
+Trigger1 = Var(16) < 360
+var(8) = -2048
+
+;キャンセルフラグ管理--------------------------------------------
+[State リセット]
+Type = VarSet
+Trigger1 = MoveContact != [1,10]
+Trigger1 = StateNo != 410
+Trigger1 = StateNo != 1000
+Trigger1 = StateNo != 1050
+Trigger1 = StateNo != 1100
+Trigger1 = StateNo != 1320
+Trigger1 = StateNo != 1500
+Trigger2 = StateNo=410 || StateNo=1000 || StateNo=1050 || StateNo=1100 || StateNo=1320 || StateNo=1500
+Trigger2 = Time = 1 || AnimTime = -1
+var(2) = 0
+
+[State 必殺技以上でキャンセル可能]
+Type = VarSet
+Trigger1 = StateNo = 40
+Trigger2 = StateNo = 60
+var(2) = 1
+
+[State 必殺技以上でキャンセル可能]
+Type = VarSet
+TriggerAll = MoveContact = [1,10]
+Trigger1 = StateNo = [200,231]
+Trigger2 = StateNo = [400,430]
+Trigger3 = StateNo = [600,630]
+var(2) = 1
+
+[State 超必殺技以上でキャンセル可能]
+Type = VarSet
+Trigger1 = MoveContact
+Trigger1 = StateNo = [1400,1461]
+var(2) = 2
+
+[State RCのみ可能]
+Type = VarSet
+Trigger1 = StateNo = 803
+Trigger1 = AnimElemTime(7) >= 0
+Trigger2 = (StateNo=[2000,2002]) || (StateNo=[2050,2052])
+Trigger2 = MoveContact = [1,10]
+Trigger3 = StateNo = 2101
+Trigger3 = AnimElemTime(5) >= 0
+var(2) = 3
+
+[State ]
+Type = DisplayToclipBoard
+Trigger1 = 0
+Text  = "power:%d"
+Params = Power
+
+;飛び道具MoveHit---------------------------------
+[State リセット]
+Type = VarSet
+Trigger1 = StateNo != 410
+Trigger1 = StateNo != 1000
+Trigger1 = StateNo != 1050
+Trigger1 = StateNo != 1100
+Trigger1 = StateNo != 1320
+Trigger1 = StateNo != 1500
+Trigger2 = StateNo=410 || StateNo=1000 || StateNo=1050 || StateNo=1100 || StateNo=1320 || StateNo=1500
+Trigger2 = Time = 1 || AnimTime = -1
+var(17) = 0
+
+;5A2AJA連打制限----------------------------------------------------
+[State リセット]
+Type = VarSet
+Trigger1 = StateNo != 200
+Trigger1 = StateNo != 400
+Trigger1 = StateNo != 600
+var(3) = 0
+
+[State カウント]
+Type = VarAdd
+TriggerAll = Time = 1
+Trigger1 = StateNo = 200
+Trigger2 = StateNo = 400
+Trigger3 = StateNo = 600
+var(3) = 1
+
+;残像消去------------------------------------------
+[State 残像消去]
+Type = AfterImageTime
+Trigger1 = StateNo != [60,61]
+Time = 1
+
+;飛び道具重複判定----------------------------------------------
+[State 存在]
+Type = VarSet
+Trigger1 = NumHelper(1000)	;236A
+Trigger1 = Helper(1000),StateNo != 1007
+Trigger1 = Var(15) := Floor(2.0**15 +0.5) || 1
+Trigger2 = NumHelper(1050)	;J236A
+Trigger2 = Helper(1050),StateNo != 1057
+Trigger2 = Var(15) := Floor(2.0**16 +0.5) || 1
+Trigger11 = NumHelper(1030)	;236AX
+Trigger11 = Helper(1030),StateNo != 1037
+Trigger11 = Var(15) := Floor(2.0**26 +0.5) || 1
+Trigger12 = NumHelper(1080)	;J236AX
+Trigger12 = Helper(1080),StateNo != 1087
+Trigger12 = Var(15) := Floor(2.0**27 +0.5) || 1
+Trigger3 = NumHelper(1100)	;236B
+Trigger3 = Helper(1100),StateNo != 1107
+Trigger3 = Var(15) := Floor(2.0**17 +0.5) || 1
+Trigger13 = NumHelper(1130)	;236B
+Trigger13 = Helper(1130),StateNo != 1137
+Trigger13 = Var(15) := Floor(2.0**28 +0.5) || 1
+Trigger4 = NumHelper(1500)	;236C
+Trigger4 = Helper(1500),StateNo != 1507
+Trigger4 = Var(15) := Floor(2.0**18 +0.5) || 1
+Trigger5 = NumHelper(1501)	;236C
+Trigger5 = Helper(1501),StateNo != 1507
+Trigger5 = Var(15) := Floor(2.0**18 +0.5) || 1
+Trigger6 = NumHelper(1502)	;236C
+Trigger6 = Helper(1502),StateNo != 1507
+Trigger6 = Var(15) := Floor(2.0**18 +0.5) || 1
+Trigger7 = NumHelper(1503)	;236C
+Trigger7 = Helper(1503),StateNo != 1507
+Trigger7 = Var(15) := Floor(2.0**18 +0.5) || 1
+Trigger8 = NumHelper(1504)	;236C
+Trigger8 = Helper(1504),StateNo != 1507
+Trigger8 = Var(15) := Floor(2.0**18 +0.5) || 1
+Trigger9 = NumHelper(1200)	;214A
+Trigger9 = Helper(1200),StateNo != 1209
+Trigger9 = Var(15) := Floor(2.0**19 +0.5)
+Trigger14 = NumHelper(1230)	;214AX
+Trigger14 = Helper(1230),StateNo != 1239
+Trigger14 = Var(15) := Floor(2.0**29 +0.5)
+Trigger10 = NumHelper(1320)	;22C
+Trigger10 = Helper(1320),StateNo != 1323
+Trigger10 = Var(15) := Floor(2.0**20 +0.5)
+var(8) = ( Var(8) | Var(15) )
+
+[State 236A存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**15 +0.5)
+Trigger1 = !NumHelper(1000)
+Trigger2 = Helper(1000),StateNo = 1007
+var(8) = -Floor(2.0**15 +0.5)
+
+[State J236A存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**16 +0.5)
+Trigger1 = !NumHelper(1050)
+Trigger2 = Helper(1050),StateNo = 1057
+var(8) = -Floor(2.0**16 +0.5)
+
+[State 236AX存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**26 +0.5)
+Trigger1 = !NumHelper(1030)
+Trigger2 = Helper(1030),StateNo = 1037
+var(8) = -Floor(2.0**26 +0.5)
+
+[State J236AX存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**27 +0.5)
+Trigger1 = !NumHelper(1080)
+Trigger2 = Helper(1080),StateNo = 1087
+var(8) = -Floor(2.0**27 +0.5)
+
+[State 236B存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**17 +0.5)
+Trigger1 = !NumHelper(1100)
+Trigger2 = Helper(1100),StateNo = 1107
+var(8) = -Floor(2.0**17 +0.5)
+
+[State 236BX存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**28 +0.5)
+Trigger1 = !NumHelper(1130)
+Trigger2 = Helper(1130),StateNo = 1137
+var(8) = -Floor(2.0**28 +0.5)
+
+[State 236C存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**18 +0.5)
+Trigger1 = NumHelper(1500) +NumHelper(1501) +NumHelper(1502) +NumHelper(1503) +NumHelper(1504) = 0
+Trigger2 = NumHelper(1500)
+Trigger2 = Helper(1500),StateNo = 1507
+Trigger3 = NumHelper(1501)
+Trigger3 = Helper(1501),StateNo = 1507
+Trigger4 = NumHelper(1501)
+Trigger4 = Helper(1502),StateNo = 1507
+Trigger5 = NumHelper(1501)
+Trigger5 = Helper(1503),StateNo = 1507
+Trigger6 = NumHelper(1501)
+Trigger6 = Helper(1504),StateNo = 1507
+var(8) = -Floor(2.0**18 +0.5)
+
+[State 214A存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**19 +0.5)
+Trigger1 = !NumHelper(1200)
+Trigger2 = Helper(1200),StateNo = 1209
+var(8) = -Floor(2.0**19 +0.5)
+
+[State 214AX存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**29 +0.5)
+Trigger1 = !NumHelper(1230)
+Trigger2 = Helper(1230),StateNo = 1239
+var(8) = -Floor(2.0**29 +0.5)
+
+[State 22C存在せず]
+Type = VarAdd
+TriggerAll = Var(8)&Floor(2.0**20 +0.5)
+Trigger1 = !NumHelper(1320)
+Trigger2 = Helper(1320),StateNo = 1323
+var(8) = -Floor(2.0**20 +0.5)
+
+;裏回り防止----------------------------------------------------------
+[State ]
+Type = VarSet
+Trigger1 = StateNo = [70,71]
+var(8) = (Var(8)|512)
+
+[State ]
+Type = VarAdd
+TriggerAll = Var(8)&512
+Trigger1 = StateType != A
+var(8) = -512
+
+[State 裏回り防止]
+Type = Width
+Trigger1 = MoveType != H
+Edge = 3, 3*!!(Var(8)&512)
+IgnoreHitPause = 1
+
+;AI--------------------------------------------------------
+[State 行動抑制]
+Type = AssertSpecial
+Trigger1 = Var(59)
+Flag = NoWalk
+IgnoreHitPause = 1
+
+[State ガード抑制]
+Type = AssertSpecial
+Trigger1 = Var(59)
+Flag = NoStandGuard
+Flag2 = NoCrouchGuard
+Flag3 = NoAirGuard
+IgnoreHitPause = 1
+
+[State AIジャンプ防止]
+Type = ChangeState
+TriggerAll = Var(59)
+Trigger1 = StateNo = 40
+Trigger1 = Time = 0
+Value = 0
+Ctrl = 1
+

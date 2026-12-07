@@ -1,0 +1,6040 @@
+;=============================================================================
+; 必殺技
+;=============================================================================
+;236A--------------------------------------------------------------
+[StateDef 1000]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1000
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State ロケットパンチ]
+Type = Helper
+Trigger1 = AnimElem = 8
+StateNo = 1005
+PosType = P1
+Pos = 2, -78
+ID = 1000
+OwnPal = 1
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = AnimElem = 7
+Value = 1000, 10
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1000, 100*(Var(26)=1)
+Channel = 1
+
+[State 反動]
+Type = VelSet
+Trigger1 = AnimElem = 8
+X = -3
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320*(AnimElemTime(8) <= 0)
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 11
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;236A弾--------------------------------------------------------------
+[StateDef 1005]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1005
+SprPriority = 4
+VelSet = 10, 0
+
+;疑似常時監視=================================
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 60 || 1	;ダメージ
+Trigger1 = Var(5) := 4 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = MoveContact
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1006
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 412
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1000
+Scale = 1, 1
+SprPriority = 3
+OwnPal = 0
+
+[State 煙]
+Type = Explod
+Trigger1 = 1
+Anim = 413
+Pos = -20, 0
+BindTime = 1
+Scale = 0.5, 0.5
+SprPriority = 3
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -5, -3.5
+AirGuard.Velocity = -3, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1000
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -5, -3.5
+AirGuard.Velocity = -3, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1000
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320
+
+[State ヒット時]
+Type = ChangeState
+Trigger1 = MoveContact
+Value = 1006
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1000
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = FrontEdgeDist < -32
+
+;236A弾ヒット後--------------------------------------------------------------
+[StateDef 1006]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+SprPriority = 4
+MoveHitPersist = 1
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**15 +0.5) )
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (1*2)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1000
+Trigger1 = Time = 0
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1000
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1000
+Trigger1 = Time = 0
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 煙]
+Type = Explod
+Trigger1 = 0
+Anim = 413
+Pos = -10, 0
+BindTime = 1
+Scale = 0.5, 0.5
+SprPriority = 3
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1000
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Value = 1007
+
+;236A弾(Target保持)--------------------------------------------------------------
+[StateDef 1007]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1000
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;236AX--------------------------------------------------------------
+[StateDef 1030]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1030
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -40*60
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1031
+Pos = 0, 0
+BindTime = -1
+ID = 1000
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 1
+
+[State ロケットパンチ]
+Type = Helper
+Trigger1 = AnimElem = 8
+StateNo = 1035
+PosType = P1
+Pos = 2, -78
+ID = 1030
+OwnPal = 1
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = AnimElem = 7
+Value = 1000, 10
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1000, 100
+Channel = 1
+
+[State 反動]
+Type = VelSet
+Trigger1 = AnimElem = 8
+X = -3
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320*(AnimElemTime(8) <= 0)
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 11
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;236AX弾--------------------------------------------------------------
+[StateDef 1035]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1035
+SprPriority = 4
+VelSet = 12, 0
+
+;疑似常時監視=================================
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 60 || 1	;ダメージ
+Trigger1 = Var(5) := 4 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1036
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1000
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = MoveContact
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1036
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 412
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1000
+Scale = 1, 1
+SprPriority = 3
+OwnPal = 0
+
+[State 煙]
+Type = Explod
+Trigger1 = 1
+Anim = 413
+Pos = -20, 0
+BindTime = 1
+Scale = 0.5, 0.5
+SprPriority = 3
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -15, -6
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -15, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 50 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1030
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -15, -6
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -15, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 50 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1030
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State 壁バウンド]
+Type = TargetState
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget(1030)
+Value = 5610
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ヒット時]
+Type = ChangeState
+Trigger1 = MoveContact
+Value = 1036
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1000
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = FrontEdgeDist < -32
+
+;236AX弾ヒット後--------------------------------------------------------------
+[StateDef 1036]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+SprPriority = 4
+MoveHitPersist = 1
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**28 +0.5) )
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (1*2)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1030
+Trigger1 = Time = 0
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1030
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1030
+Trigger1 = Time = 0
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1000
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Value = 1037
+
+;236AX弾(Target保持)--------------------------------------------------------------
+[StateDef 1037]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1000
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;J236A--------------------------------------------------------------
+[StateDef 1050]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1050
+SprPriority = 4
+VelSet = 0, 0
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State ロケットパンチ]
+Type = Helper
+Trigger1 = AnimElem = 8
+StateNo = 1055
+PosType = P1
+Pos = 15, -83
+ID = 1050
+OwnPal = 1
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = AnimElem = 7
+Value = 1000, 10
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1000, 100*(Var(26)=1)
+Channel = 1
+
+[State 反動]
+Type = VelSet
+Trigger1 = AnimElem = 8
+X = -3
+Y = -7
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(8) >= 0
+Y = 0.5
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320*(AnimElemTime(8) <= 0)
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 11
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52
+
+;J236A弾--------------------------------------------------------------
+[StateDef 1055]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1055
+SprPriority = 4
+VelSet = 10, 0
+
+;疑似常時監視=================================
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 60 || 1	;ダメージ
+Trigger1 = Var(5) := 3 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = MoveContact
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1056
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 412
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1050
+Scale = 1, 1
+SprPriority = 3
+OwnPal = 0
+
+[State 煙]
+Type = Explod
+Trigger1 = 1
+Anim = 413
+Pos = -20, 0
+BindTime = 1
+Scale = 0.5, 0.5
+SprPriority = 3
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -18, -2
+AirGuard.Velocity = -3, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1050
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -18, -2
+AirGuard.Velocity = -3, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1050
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State 壁バウンド]
+Type = TargetState
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget(1050)
+Trigger1 = P2StateType = A
+Value = 5610
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ヒット時]
+Type = ChangeState
+Trigger1 = MoveContact
+Value = 1056
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1050
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = FrontEdgeDist < -32
+
+;J236A弾ヒット後--------------------------------------------------------------
+[StateDef 1056]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+SprPriority = 4
+MoveHitPersist = 1
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**16 +0.5) )
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (1*2)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1050
+Trigger1 = Time = 0
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1050
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1050
+Trigger1 = Time = 0
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1050
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Value = 1057
+
+;J236A弾(Target保持)--------------------------------------------------------------
+[StateDef 1057]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1050
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;J236AX--------------------------------------------------------------
+[StateDef 1080]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1080
+SprPriority = 4
+VelSet = 0, 0
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -40*60
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1081
+Pos = 0, 0
+BindTime = -1
+ID = 1000
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 1
+
+[State ロケットパンチ]
+Type = Helper
+Trigger1 = AnimElem = 8
+StateNo = 1085
+PosType = P1
+Pos = 15, -83
+ID = 1080
+OwnPal = 1
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = AnimElem = 7
+Value = 1000, 10
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1000, 100
+Channel = 1
+
+[State 反動]
+Type = VelSet
+Trigger1 = AnimElem = 8
+X = -3
+Y = -7
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(8) >= 0
+Y = 0.5
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320*(AnimElemTime(8) <= 0)
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 11
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52
+
+;J236AX弾--------------------------------------------------------------
+[StateDef 1085]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1085
+SprPriority = 4
+VelSet = 12, 0
+
+;疑似常時監視=================================
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 60 || 1	;ダメージ
+Trigger1 = Var(5) := 3 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1086
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1050
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = MoveContact
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1086
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 412
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1050
+Scale = 1, 1
+SprPriority = 3
+OwnPal = 0
+
+[State 煙]
+Type = Explod
+Trigger1 = 1
+Anim = 413
+Pos = -20, 0
+BindTime = 1
+Scale = 0.5, 0.5
+SprPriority = 3
+OwnPal = 0
+IgnoreHitPause = 1
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -15, -6
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -15, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 50 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1080
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -15, -6
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -15, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 50 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1080
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State 壁バウンド]
+Type = TargetState
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget(1080)
+Value = 5610
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ヒット時]
+Type = ChangeState
+Trigger1 = MoveContact
+Value = 1086
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 320
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1050
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = FrontEdgeDist < -32
+
+;J236AX弾ヒット後--------------------------------------------------------------
+[StateDef 1086]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+SprPriority = 4
+MoveHitPersist = 1
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**29 +0.5) )
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (1*2)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1080
+Trigger1 = Time = 0
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1080
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1080
+Trigger1 = Time = 0
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = FrontEdgeDist < -32
+ID = 1050
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Value = 1087
+
+;J236AX弾(Target保持)--------------------------------------------------------------
+[StateDef 1087]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1050
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;236B--------------------------------------------------------------
+[StateDef 1100]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1100
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State 取り出し音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 410, 10
+
+[State トマホーク]
+Type = Helper
+Trigger1 = AnimElem = 8
+StateNo = 1105
+PosType = P1
+Pos = 5, -110
+ID = 1100
+OwnPal = 1
+
+[State スイング音]
+Type = PlaySnd
+Trigger1 = AnimElem = 8
+Value = 0, 2
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = AnimElem = 7
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1100, 100*(Var(26)=1)+(Random%2)
+Channel = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(8) >= 1
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 10
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;236B弾--------------------------------------------------------------
+[StateDef 1105]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1105
+SprPriority = 3
+VelSet = 4, -6
+
+;疑似常時監視=================================
+;ヒット時1回のみ処理実行済みフラグ--------------------------------------------
+[State 未実行]
+Type = VarAdd
+TriggerAll = Var(8)&1
+Trigger1 = MoveContact != 1
+var(8) = -1
+
+;補正---------------------------------------
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit = 1
+Trigger1 = !(Var(8)&1)
+var(18) = ( Root,Var(18) | Floor(2.0**17 +0.5) )
+IgnoreHitPause = 1
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+IgnoreHitPause = 1
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+var(0) = (1*2)
+IgnoreHitPause = 1
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1100
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveContact
+var(2) = 2
+IgnoreHitPause = 1
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1100
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveHit
+var(17) = 1
+IgnoreHitPause = 1
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1100
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveGuarded
+var(17) = 2
+IgnoreHitPause = 1
+
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+Trigger1 = !(Var(8)&1)
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit = 1
+Trigger1 = Var(8)&8
+Trigger1 = !(Var(8)&1)
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+IgnoreHitPause = 1
+
+;ヒット時1回のみ処理実行済みフラグ--------------------------------------------
+[State 実行済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+var(8) = (Var(8)|1)
+IgnoreHitPause = 1
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 40 || 1	;ダメージ
+Trigger1 = Var(5) := 3 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 5 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 重力]
+Type = VelAdd
+Trigger1 = 1
+Y = 0.5
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = Var(40) >= 3
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1108
+Attr = SCA, AA, AP, AT	;念のため
+IgnoreHitPause = 1
+
+[State 回転エフェクト]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1106
+Pos = 25, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1100
+Scale = 0.2, 0.2
+SprPriority = 4
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time%8 = 0
+Value = 0, 1
+
+[State ヒット数]
+Type = VarAdd
+Trigger1 = MoveHit = 1
+var(40) = 1
+
+[State その段ヒット済み]
+Type = VarSet
+Trigger1 = MoveHit = 1
+var(8) = (Var(8)|16)
+IgnoreHitPause = 1
+
+[State ヒット判定リセット]
+Type = VarAdd
+TriggerAll = Var(8)&16
+Trigger1 = Var(40) < 3
+Trigger1 = MoveHit = 3
+var(8) = -16
+IgnoreHitPause = 1
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = Var(40) < 3
+Trigger1 = !(Var(8)&16)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 3
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -2, -4
+AirGuard.Velocity = -2, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1000
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = Var(40) < 3
+Trigger1 = !(Var(8)&16)
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 3
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -2, -4
+AirGuard.Velocity = -2, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1000
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ガード判定消滅]
+Type = StateTypeSet
+Trigger1 = Var(40) >= 3
+MoveType = I
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Value = 1107
+
+[State バウンド]
+Type = ChangeState
+Trigger1 = MoveGuarded
+Trigger2 = MoveReversed
+Value = 1108
+
+[State 地面に刺さる]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= -20
+Value = 1106
+
+;236B弾地面に刺さる--------------------------------------------------------------
+[StateDef 1106]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1107
+SprPriority = 3
+VelSet = 0, 0
+MoveHitPersist = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 1100, 10
+
+[State 位置]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State エフェクト消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1100
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1107
+
+;236B弾(Target保持)--------------------------------------------------------------
+[StateDef 1107]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State エフェクト消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1100
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;236B弾バウンド--------------------------------------------------------------
+[StateDef 1108]
+Type = A
+MoveType = I
+Physics = N
+Ctrl = 0
+Anim = 1108
+SprPriority = 3
+VelSet = -3, -3
+
+[State 重力]
+Type = VelAdd
+Trigger1 = 1
+Y = 0.5
+
+[State エフェクト消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1100
+
+[State 地面に刺さる]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= -20
+Value = 1106
+
+;236BX--------------------------------------------------------------
+[StateDef 1130]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1130
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -80*60
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1131
+Pos = 0, 0
+BindTime = -1
+ID = 1000
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 1
+
+[State 取り出し音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 410, 10
+
+[State トマホーク]
+Type = Helper
+Trigger1 = AnimElem = 8
+StateNo = 1135
+PosType = P1
+Pos = 5, -110
+ID = 1130
+OwnPal = 1
+
+[State スイング音]
+Type = PlaySnd
+Trigger1 = AnimElem = 8
+Value = 0, 2
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = AnimElem = 7
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1100, 100+(Random%2)
+Channel = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(8) >= 1
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 10
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;236BX弾--------------------------------------------------------------
+[StateDef 1135]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1135
+SprPriority = 3
+VelSet = 4, -6
+
+;疑似常時監視=================================
+;ヒット時1回のみ処理実行済みフラグ--------------------------------------------
+[State 未実行]
+Type = VarAdd
+TriggerAll = Var(8)&1
+Trigger1 = MoveContact != 1
+var(8) = -1
+
+;補正---------------------------------------
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit = 1
+Trigger1 = !(Var(8)&1)
+var(18) = ( Root,Var(18) | Floor(2.0**30 +0.5) )
+IgnoreHitPause = 1
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+IgnoreHitPause = 1
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+var(0) = (1*2)
+IgnoreHitPause = 1
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1130
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveContact
+var(2) = 2
+IgnoreHitPause = 1
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1130
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveHit
+var(17) = 1
+IgnoreHitPause = 1
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1130
+Trigger1 = !(Var(8)&1)
+Trigger1 = MoveGuarded
+var(17) = 2
+IgnoreHitPause = 1
+
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+Trigger1 = !(Var(8)&1)
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit = 1
+Trigger1 = Var(8)&8
+Trigger1 = !(Var(8)&1)
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+IgnoreHitPause = 1
+
+;ヒット時1回のみ処理実行済みフラグ--------------------------------------------
+[State 実行済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+var(8) = (Var(8)|1)
+IgnoreHitPause = 1
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 30 || 1	;ダメージ
+Trigger1 = Var(5) := 3 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 5 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1136
+Pos = 0, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1100
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 重力]
+Type = VelAdd
+Trigger1 = 1
+Y = 0.5
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = Var(40) >= 4
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1138
+Attr = SCA, AA, AP, AT	;念のため
+IgnoreHitPause = 1
+
+[State 回転エフェクト]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1106
+Pos = 25, 0
+BindTime = -1
+RemoveTime = -1
+ID = 1100
+Scale = 0.3, 0.3
+SprPriority = 4
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time%8 = 0
+Value = 0, 1
+
+[State ヒット数]
+Type = VarAdd
+Trigger1 = MoveContact = 1
+var(40) = 1
+
+[State その段ヒット済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+var(8) = (Var(8)|16)
+IgnoreHitPause = 1
+
+[State ヒット判定リセット]
+Type = VarAdd
+TriggerAll = Var(8)&16
+Trigger1 = Var(40) < 4
+Trigger1 = MoveContact = 3
+var(8) = -16
+IgnoreHitPause = 1
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = Var(40) < 4
+Trigger1 = !(Var(8)&16)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 3
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -2, -4
+AirGuard.Velocity = -2, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1000
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = Var(40) < 4
+Trigger1 = !(Var(8)&16)
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 3
+AnimType = H
+Ground.Type = Low
+HitSound = S1, 10;Root,Var(44+Var(5))	;※
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -2, -4
+AirGuard.Velocity = -2, -4
+Fall = 0
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 35 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1000
+Fall.EnvShake.Time = 0
+Fall.EnvShake.Freq = 5
+Fall.EnvShake.Phase = -4
+;-------------------------※
+
+[State ガード判定消滅]
+Type = StateTypeSet
+Trigger1 = Var(40) >= 4
+MoveType = I
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Value = 1137
+
+[State 地面に刺さる]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= -20
+Value = 1136
+
+;236BX弾地面に刺さる--------------------------------------------------------------
+[StateDef 1136]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1137
+SprPriority = 3
+VelSet = 0, 0
+MoveHitPersist = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 1100, 10
+
+[State 位置]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State エフェクト消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1100
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1138
+Pos = 0, 0
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 5
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1137
+
+;236BX弾(Target保持)--------------------------------------------------------------
+[StateDef 1137]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State エフェクト消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1100
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;214A--------------------------------------------------------------
+[StateDef 1200]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1200
+SprPriority = 3
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State バリア発振機]
+Type = Helper
+Trigger1 = AnimElem = 3
+StateNo = 1205
+PosType = P1
+Pos = 0, 0
+ID = 1200
+OwnPal = 1
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1200, 100*(Var(26)=1)
+Channel = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;214A弾--------------------------------------------------------------
+[StateDef 1205]
+Type = A
+MoveType = I
+Physics = N
+Ctrl = 0
+Anim = 1205
+SprPriority = 4
+VelSet = 0, 0
+
+[State 固定]
+Type = BindToRoot
+Trigger1 = AnimElemTime(5) < 0
+Pos = 0, 0
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = AnimElem = 5
+Value = 1500, 10
+Volume = -255
+
+[State 速度]
+Type = VelSet
+Trigger1 = AnimElem = 5
+X = 1
+
+[State 投げ無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = , AT
+IgnoreHitPause = 1
+
+[State 反撃]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1206
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎]
+Type = Explod
+Trigger1 = AnimElem = 5
+Anim = 412
+Pos = 45, -55
+BindTime = -1
+RemoveTime = -1
+ID = 1200
+Scale = 1, 1
+SprPriority = 2
+OwnPal = 0
+
+[State バリア]
+Type = Explod
+Trigger1 = AnimElem = 6
+Anim = 1210
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+
+[State 解体]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Trigger2 = AnimTime = 0
+Value = 1208
+
+;214Aバリアヒットストップ--------------------------------------------------------------
+[StateDef 1206]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+Anim = 1206
+SprPriority = 4
+VelSet = 0, 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State 食らい判定]
+Type = Helper
+Trigger1 = Time = 0
+StateNo = 1210
+PosType = P1
+Pos = 0, 0
+
+[State バリア]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1211
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+
+[State 位置調整]
+Type = OffSet
+Trigger1 = Time%2
+X = 1
+
+[State バリア位置調整]
+Type = ModifyExplod
+Trigger1 = 1
+ID = 1210
+PosType = P1
+Pos = 55-(Time%2), -55
+
+[State 次へ]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 1207
+
+;214Aバリア反撃--------------------------------------------------------------
+[StateDef 1207]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1207
+SprPriority = 4
+VelSet = 0, 0
+
+;疑似常時監視=================================
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**19 +0.5) )
+Persistent = 0
+
+[State 初段補正]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = 3*2
+Persistent = 0
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (2*2)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1200
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1200
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1200
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 40 || 1	;ダメージ
+Trigger1 = Var(5) := 5 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -55 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State バリア]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1212
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State ミラフォ]
+Type = Explod
+Trigger1 = AnimElem = 2
+Anim = 1215
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 8
+OwnPal = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 1200, 10
+Channel = 2
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElemTime(2) = 20
+Value = 1200, 11
+Channel = 2
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = AnimElemNo(0) = 3
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, Root,Var(44+Var(5))	;※
+Ground.Velocity = -5, -7
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -5, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 25 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1200
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = AnimElemNo(0) = 3
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, Root,Var(44+Var(5))	;※
+Ground.Velocity = -5, -7
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -5, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 25 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1200
+;-------------------------※
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 240
+
+[State 解体]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1208
+
+;214Aバリア消滅--------------------------------------------------------------
+[StateDef 1208]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1208
+SprPriority = 4
+MoveHitPersist = 1
+VelSet = 0, 0
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State バリア]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1213
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1209
+
+;214A弾(Target保持)--------------------------------------------------------------
+[StateDef 1209]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;214Aバリアヒット後食らい判定--------------------------------------------------------------
+[StateDef 1210]
+Type = A
+MoveType = I
+Physics = N
+Ctrl = 0
+Anim = 1209
+VelSet = 0, 0
+
+[State 投げ無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = , AT
+IgnoreHitPause = 1
+
+[State ループ]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1210
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 位置]
+Type = BindToParent
+Trigger1 = 1
+Pos = 0, 0
+IgnoreHitPause = 1
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = Parent,StateNo = [1208,1209]
+
+;214AX--------------------------------------------------------------
+[StateDef 1230]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1230
+SprPriority = 3
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -70*60
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1231
+Pos = 0, 0
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 4
+OwnPal = 1
+
+[State バリア発振機]
+Type = Helper
+Trigger1 = AnimElem = 3
+StateNo = 1235
+PosType = P1
+Pos = 0, 0
+ID = 1230
+OwnPal = 1
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Random%2 || (PrevStateNo!=[200,4999])
+Value = 1200, 100
+Channel = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;214AX弾--------------------------------------------------------------
+[StateDef 1235]
+Type = A
+MoveType = I
+Physics = N
+Ctrl = 0
+Anim = 1235
+SprPriority = 5
+VelSet = 0, 0
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1250
+Pos = 0, 0
+BindTime = -1
+ID = 1200
+Scale = 0.5, 0.5
+SprPriority = 6
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 固定]
+Type = BindToRoot
+Trigger1 = AnimElemTime(5) < 0
+Pos = 0, 0
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = AnimElem = 5
+Value = 1500, 10
+Volume = -255
+
+[State 速度]
+Type = VelSet
+Trigger1 = AnimElem = 5
+X = 0.5
+
+[State 投げ無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = , AT
+IgnoreHitPause = 1
+
+[State 反撃]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1236
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎]
+Type = Explod
+Trigger1 = AnimElem = 5
+Anim = 412
+Pos = 45, -55
+BindTime = -1
+RemoveTime = -1
+ID = 1200
+Scale = 1, 1
+SprPriority = 2
+OwnPal = 0
+
+[State バリア]
+Type = Explod
+Trigger1 = AnimElem = 6
+Anim = 1240
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+
+[State 解体]
+Type = ChangeState
+Trigger1 = FrontEdgeDist < -32
+Trigger2 = AnimTime = 0
+Value = 1238
+
+;214AXバリアヒットストップ--------------------------------------------------------------
+[StateDef 1236]
+Type = A
+MoveType = H
+Physics = N
+Ctrl = 0
+Anim = 1236
+SprPriority = 4
+VelSet = 0, 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1251
+Pos = 0, 0
+BindTime = -1
+ID = 1200
+Scale = 0.5, 0.5
+SprPriority = 6
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State 食らい判定]
+Type = Helper
+Trigger1 = Time = 0
+StateNo = 1240
+PosType = P1
+Pos = 0, 0
+
+[State バリア]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1241
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+
+[State 位置調整]
+Type = OffSet
+Trigger1 = Time%2
+X = 1
+
+[State バリア位置調整]
+Type = ModifyExplod
+Trigger1 = 1
+ID = 1210
+PosType = P1
+Pos = 55-(Time%2), -55
+
+[State 発光位置調整]
+Type = ModifyExplod
+Trigger1 = 1
+ID = 1200
+PosType = P1
+Pos = 1-(Time%2), 0
+
+[State 次へ]
+Type = ChangeState
+Trigger1 = HitShakeOver
+Value = 1237
+
+;214AXバリア反撃--------------------------------------------------------------
+[StateDef 1237]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1237
+SprPriority = 4
+VelSet = 0, 0
+
+;疑似常時監視=================================
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**31 +0.5) )
+Persistent = 0
+
+[State 初段補正]
+Type = ParentVarSet
+TriggerAll = 0;!(Root,Var(8)&1024)
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = 3*2
+Persistent = 0
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (2*2)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1230
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1230
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1230
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 80 || 1	;ダメージ
+Trigger1 = Var(5) := 5 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -55 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1252
+Pos = 0, 0
+BindTime = -1
+ID = 1200
+Scale = 0.5, 0.5
+SprPriority = 6
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State バリア]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1242
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State ミラフォ]
+Type = Explod
+Trigger1 = AnimElem = 2
+Anim = 1245
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 8
+OwnPal = 0
+;IgnoreHitPause = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = 0;Time = 0
+Value = 1200, 10
+Channel = 2
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElemTime(2) = 6
+Value = 1200, 11
+Channel = 2
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = AnimElemNo(0) = 3
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, Root,Var(44+Var(5))	;※
+Ground.Velocity = -1, -7
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -1, -7
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 45 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1200
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = AnimElemNo(0) = 3
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, Root,Var(44+Var(5))	;※
+Ground.Velocity = -1, -7
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -1, -7
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 45 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+ID = 1200
+;-------------------------※
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 240
+
+[State ガード判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 4
+MoveType = I
+
+[State 解体]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1238
+
+;214AXバリア消滅--------------------------------------------------------------
+[StateDef 1238]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1238
+SprPriority = 4
+MoveHitPersist = 1
+VelSet = 0, 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State 発光]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1253
+Pos = 0, 0
+BindTime = -1
+ID = 1200
+Scale = 0.5, 0.5
+SprPriority = 6
+OwnPal = 0
+IgnoreHitPause = 0
+
+[State バリア]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 1243
+Pos = 55, -55
+BindTime = -1
+Scale = 0.5, 0.5
+SprPriority = 7
+ID = 1210
+OwnPal = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 消滅]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1239
+
+;214AX弾(Target保持)--------------------------------------------------------------
+[StateDef 1239]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 4
+VelSet = 0, 0
+
+[State 炎消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1200
+
+[State バリア消滅]
+Type = RemoveExplod
+Trigger1 = Time = 0
+ID = 1210
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;214Aバリアヒット後食らい判定--------------------------------------------------------------
+[StateDef 1240]
+Type = A
+MoveType = I
+Physics = N
+Ctrl = 0
+Anim = 1239
+VelSet = 0, 0
+
+[State 投げ無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = , AT
+IgnoreHitPause = 1
+
+[State ループ]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1240
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 位置]
+Type = BindToParent
+Trigger1 = 1
+Pos = 0, 0
+IgnoreHitPause = 1
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = Parent,StateNo = [1238,1239]
+
+;Aチェンジ(起動)--------------------------------------------------------------
+[StateDef 1300]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1300
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State 声]
+Type = PlaySnd
+Trigger1 = Time = 1
+Trigger1 = Var(19) := 120
+Value = 1300, 100+Random%3
+Channel = 1
+
+[State 起動]
+Type = VarSet
+Trigger1 = Time = 1
+var(26) = 1
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 3
+Value = 1300, 10
+
+[State 粉]
+Type = Explod
+Trigger1 = AnimElem = 4
+Anim = 1305
+Pos = 0, 0
+BindTime = 1
+SprPriority = 5
+OwnPal = 1
+Scale = 0.5, 0.5
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;Aチェンジ(解除)--------------------------------------------------------------
+[StateDef 1301]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1301
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State 声]
+Type = PlaySnd
+Trigger1 = Time = 1
+Value = 1301, Random%2
+Channel = 1
+
+[State 解除]
+Type = VarSet
+Trigger1 = Time = 1
+var(26) = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 3
+Value = 1301, 10
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;Bチェンジ(起動)--------------------------------------------------------------
+[StateDef 1310]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1310
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State 声]
+Type = PlaySnd
+Trigger1 = Time = 1
+Trigger1 = Var(19) := 120
+Value = 1300, 100+Random%3
+Channel = 1
+
+[State 起動]
+Type = VarSet
+Trigger1 = Time = 1
+var(26) = 1
+
+[State 空中に]
+Type = StateTypeSet
+Trigger1 = AnimElem = 3
+StateType = A
+Physics = N
+
+[State 上昇]
+Type = VelSet
+Trigger1 = AnimElem = 3
+Y = -2
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 3
+Value = 1300, 10
+
+[State 粉]
+Type = Explod
+Trigger1 = AnimElem = 4
+Anim = 1305
+Pos = 0, 0
+BindTime = 1
+SprPriority = 5
+OwnPal = 1
+Vel = 0, -2
+Scale = 0.5, 0.5
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(8) >= 0
+Y = Const(Movement.YAccel)
+
+[State 操作可能]
+Type = CtrlSet
+Trigger1 = AnimElemTime(8) = -1
+Value = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimElemTime(3) >= 0
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52
+
+;Bチェンジ(解除)--------------------------------------------------------------
+[StateDef 1311]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1311
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State 声]
+Type = PlaySnd
+Trigger1 = Time = 1
+Value = 1311, Random%3
+Channel = 1
+
+[State 強制オバヒ]
+Type = VarSet
+Trigger1 = Time = 1
+var(26) = 2
+
+[State 強制残量セット]
+Type = VarSet
+Trigger1 = Time = 1
+var(27) = Floor(Var(28)*0.60+0.5)
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 3
+Value = 1301, 10
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;Cチェンジ--------------------------------------------------------------
+[StateDef 1320]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1320 +5*(Var(26)=1)
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = AnimElemTime(7) < 0
+Value = SCA, AA, AP, AT
+Time = 1
+
+[State 爆弾]
+Type = Helper
+Trigger1 = Time = 1
+StateNo = 1322
+PosType = P1
+Pos = 0, -100
+ID = 1320
+OwnPal = 1
+
+[State 声]
+Type = PlaySnd
+Trigger1 = Time = 1
+Trigger1 = Var(26) = 0
+Trigger1 = Var(19) := 120
+Value = 1300, 100+Random%3
+Channel = 1
+
+[State 声]
+Type = PlaySnd
+Trigger1 = Time = 1
+Trigger1 = Var(26) = 1
+Value = 1301, Random%2
+Channel = 1
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 1
+Value = 1320, 10
+
+[State 空中に]
+Type = StateTypeSet
+Trigger1 = AnimElem = 7
+StateType = A
+Physics = N
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 7
+Value = 110, 0
+Volume = -255
+
+[State 噴射]
+Type = Explod
+Trigger1 = AnimElem = 7
+Anim = 1665
+Pos = 0,-80
+PosType = P1
+SprPriority = -1
+BindTime = -1
+RemoveTime = -AnimElemTime(8)
+OwnPal = 1
+RemoveOnGetHit = 1
+Scale = 0.3, 0.3
+
+[State バックジャンプ]
+Type = VelSet
+Trigger1 = AnimElem = 7
+X = -4
+Y = -8
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(7) >= 0
+Trigger1 = AnimElemTime(8) < 0
+Trigger2 = AnimElemTime(12) >= 0
+Y = 0.5
+
+[State 速度]
+Type = VelMul
+Trigger1 = AnimElemTime(8) >= 0
+X = 0.9
+
+[State 速度]
+Type = VelSet
+Trigger1 = AnimElem = 8
+Y = -1
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 10
+Value = 1300+(Var(26)=1), 10
+
+[State チェンジ]
+Type = VarSet
+Trigger1 = AnimElem = 11
+var(26) = IfElse( Var(26)=1, 0, 1)
+
+[State 粉]
+Type = Explod
+Trigger1 = AnimElem = 11
+Trigger1 = Var(26) = 1
+Anim = 1305
+Pos = 0, 0
+BindTime = 1
+SprPriority = 5
+OwnPal = 1
+Vel = Vel X*0.5, Vel Y
+Scale = 0.5, 0.5
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(6) >= 0
+Value = 0
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimElemTime(16) >= 0
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 1321
+
+;Cチェンジ着地--------------------------------------------------------------
+[StateDef 1321]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1321
+SprPriority = 4
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 接地]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 接地]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 40, 0
+
+[State 終了]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;Cチェンジ爆弾--------------------------------------------------------------
+[StateDef 1322]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1322
+SprPriority = 5
+VelSet = 3, 0
+
+;疑似常時監視=================================
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 90 || 1	;ダメージ
+Trigger1 = Var(5) := 4 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 爆発]
+Type = Explod
+Trigger1 = AnimElem = 2
+Anim = 6060
+Pos = 0, 0
+BindTime = 1
+Scale = 1, 1
+SprPriority = 6
+OwnPal = 0
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(2) < 0
+Y = 0.5
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 410, 11
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = AnimElemNo(0) = 2
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 0, 6+Var(5) +(Var(5)-1)*!!(Var(8)&8);7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)	;※
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, Root,Var(44+Var(5))
+Ground.Velocity = -7, -7
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -7, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 20 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = AnimElemNo(0) = 2
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 0, 6+Var(5) +(Var(5)-1)*!!(Var(8)&8);7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)	;※
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S1, Root,Var(44+Var(5))
+Ground.Velocity = -7, -7
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -7, -6
+AirGuard.Velocity = -3, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 20 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+;-------------------------※
+
+[State ヒット時]
+Type = ChangeState
+Trigger1 = MoveContact
+Value = 1323
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = AnimTime = 0
+
+;Cチェンジ爆弾ヒット後--------------------------------------------------------------
+[StateDef 1323]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+MoveHitPersist = 1
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**24 +0.5) )
+
+[State 初段補正]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = 8*2
+Persistent = 0
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 中継補正(飛び道具)]
+Type = ParentVarAdd
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = (1*2)
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1320
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1320
+Trigger1 = Time = 0
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+;214B--------------------------------------------------------------
+[StateDef 1400]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1400
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 50 || 1	;ダメージ
+Trigger1 = Var(5) := 1 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -60 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 5 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -60*60
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Var(19) := 60
+Value = 1400, 100+Random%3
+Channel = 1
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 40, 0
+
+[State 速度]
+Type = VelSet
+Trigger1 = AnimElem = 2
+X = 3
+
+[State 空中判定]
+Type = StateTypeSet
+Trigger1 = AnimElem = 2
+StateType = A
+Physics = N
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 10
+Trigger2 = AnimElem = 12
+Trigger3 = AnimElem = 14
+Trigger4 = AnimElem = 16
+Trigger5 = AnimElem = 18
+Value = 0, 0
+
+[State その段ヒット済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+Trigger2 = MoveReversed = 1
+var(8) = (Var(8)|16)
+IgnoreHitPause = 1
+
+[State ヒット判定リセット]
+Type = VarAdd
+TriggerAll = Var(8)&16
+Trigger1 = AnimElem = 10
+Trigger2 = AnimElem = 12
+Trigger3 = AnimElem = 14
+Trigger4 = AnimElem = 16
+Trigger5 = AnimElem = 18
+var(8) = -16
+IgnoreHitPause = 1
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [10,19]
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3, -5
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, -2
+AirGuard.Velocity = -2, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1400
+;-------------------------※
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [10,19]
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3, -5
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, -2
+AirGuard.Velocity = -2, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1400
+;-------------------------※
+
+[State 強制ダウン]
+Type = TargetState
+Trigger1 = MoveHit
+Trigger1 = NumTarget(1400)
+Value = 6510
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(20) >= 1
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 25
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 1401
+
+;214B着地--------------------------------------------------------------
+[StateDef 1401]
+Type = S
+MoveType = I
+Physics = S
+Ctrl = 0
+Anim = 1401
+SprPriority = 4
+MoveHitPersist = 1
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 40, 0
+
+[State ]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;214C--------------------------------------------------------------
+[StateDef 1410]
+Type = S
+MoveType = A
+Physics = S
+Ctrl = 0
+Anim = 1410
+SprPriority = 4
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 50 || 1	;ダメージ
+Trigger1 = Var(5) := 1 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -60 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 5 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -60*60
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Var(19) := 60
+Value = 1400, 100+Random%3
+Channel = 1
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 40, 0
+
+[State ジャンプ]
+Type = VelSet
+Trigger1 = AnimElem = 2
+X = 4
+Y = -9
+
+[State 空中判定]
+Type = StateTypeSet
+Trigger1 = AnimElem = 2
+StateType = A
+Physics = N
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(2) >= 0
+Y = 0.5
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 10
+Trigger2 = AnimElem = 12
+Trigger3 = AnimElem = 14
+Trigger4 = AnimElem = 16
+Trigger5 = AnimElem = 18
+Value = 0, 0
+
+[State その段ヒット済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+Trigger2 = MoveReversed = 1
+var(8) = (Var(8)|16)
+IgnoreHitPause = 1
+
+[State ヒット判定リセット]
+Type = VarAdd
+TriggerAll = Var(8)&16
+Trigger1 = AnimElem = 10
+Trigger2 = AnimElem = 12
+Trigger3 = AnimElem = 14
+Trigger4 = AnimElem = 16
+Trigger5 = AnimElem = 18
+var(8) = -16
+IgnoreHitPause = 1
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [10,19]
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3, -5
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, -2
+AirGuard.Velocity = -2, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1410
+;-------------------------※
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [10,19]
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3, -5
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, -2
+AirGuard.Velocity = -2, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1410
+;-------------------------※
+
+[State 強制ダウン]
+Type = TargetState
+Trigger1 = MoveHit
+Trigger1 = NumTarget(1410)
+Value = 6510
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(20) >= 1
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 25
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimElemTime(2) >= 0
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 1411
+
+;214C着地--------------------------------------------------------------
+[StateDef 1411]
+Type = S
+MoveType = I
+Physics = S
+Ctrl = 0
+Anim = 1411
+SprPriority = 4
+MoveHitPersist = 1
+
+[State ]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State ]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 40, 0
+
+[State ]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;J214B--------------------------------------------------------------
+[StateDef 1450]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1460
+SprPriority = 4
+VelSet = Vel X*1.5, Vel Y*0.5
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 50 || 1	;ダメージ
+Trigger1 = Var(5) := 1 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -60 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 5 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -60*60
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Var(19) := 60
+Value = 1400, 100+Random%3
+Channel = 1
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(19) >= 0
+Y = 0.5
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 9
+Trigger2 = AnimElem = 11
+Trigger3 = AnimElem = 13
+Trigger4 = AnimElem = 15
+Trigger5 = AnimElem = 17
+Value = 0, 0
+
+[State その段ヒット済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+Trigger2 = MoveReversed = 1
+var(8) = (Var(8)|16)
+IgnoreHitPause = 1
+
+[State ヒット判定リセット]
+Type = VarAdd
+TriggerAll = Var(8)&16
+Trigger1 = AnimElem = 9
+Trigger2 = AnimElem = 11
+Trigger3 = AnimElem = 13
+Trigger4 = AnimElem = 15
+Trigger5 = AnimElem = 17
+var(8) = -16
+IgnoreHitPause = 1
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [9,18]
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, 1
+AirGuard.Velocity = -2, -1
+;Fall.YVelocity = -7
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1450
+;-------------------------※
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [9,18]
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, 1
+AirGuard.Velocity = -2, -1
+;Fall.YVelocity = -7
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1450
+;-------------------------※
+
+[State 強制ダウン]
+Type = TargetState
+Trigger1 = MoveHit
+Trigger1 = NumTarget(1450)
+Value = 6510
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(19) >= 1
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 24
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 1451
+
+;J214B着地--------------------------------------------------------------
+[StateDef 1451]
+Type = S
+MoveType = I
+Physics = S
+Ctrl = 0
+Anim = 1451
+SprPriority = 4
+MoveHitPersist = 1
+
+[State ]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State ]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 40, 0
+
+[State ]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;J214C--------------------------------------------------------------
+[StateDef 1460]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1460
+SprPriority = 4
+VelSet = 3, -7
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 50 || 1	;ダメージ
+Trigger1 = Var(5) := 1 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -60 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 5 || 1	;ヒットスパーク種類(1～3：打撃、4～6、斬撃)
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -60*60
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Trigger1 = Var(19) := 60
+Value = 1400, 100+Random%3
+Channel = 1
+
+[State 重力]
+Type = VelAdd
+Trigger1 = 1
+Y = 0.5
+
+[State 音]
+Type = PlaySnd
+Trigger1 = AnimElem = 9
+Trigger2 = AnimElem = 11
+Trigger3 = AnimElem = 13
+Trigger4 = AnimElem = 15
+Trigger5 = AnimElem = 17
+Value = 0, 0
+
+[State その段ヒット済み]
+Type = VarSet
+Trigger1 = MoveContact = 1
+Trigger2 = MoveReversed = 1
+var(8) = (Var(8)|16)
+IgnoreHitPause = 1
+
+[State ヒット判定リセット]
+Type = VarAdd
+TriggerAll = Var(8)&16
+Trigger1 = AnimElem = 9
+Trigger2 = AnimElem = 11
+Trigger3 = AnimElem = 13
+Trigger4 = AnimElem = 15
+Trigger5 = AnimElem = 17
+var(8) = -16
+IgnoreHitPause = 1
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [9,18]
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, 1
+AirGuard.Velocity = -2, -1
+;Fall.YVelocity = -7
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1460
+;-------------------------※
+
+[State 攻撃判定(必殺技)]
+Type = HitDef
+TriggerAll = !(Var(8)&16)
+Trigger1 = AnimElemNo(0) = [9,18]
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*FVar(0))
+GetPower = Ceil(Var(4)*FVar(1)), Ceil(Var(4)*0.5*FVar(1))
+GivePower = Ceil(Var(4)*FVar(2)), Ceil(Var(4)*0.5*FVar(2))
+PauseTime = 7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = A, SA
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S2, Var(44+Var(5))
+Ground.Velocity = -3
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -3, 1
+AirGuard.Velocity = -2, -1
+;Fall.YVelocity = -7
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 60 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Var(13) ) )<0, 0, Var(15))
+ID = 1460
+;-------------------------※
+
+[State 強制ダウン]
+Type = TargetState
+Trigger1 = MoveHit
+Trigger1 = NumTarget(1460)
+Value = 6510
+IgnoreHitPause = 1
+Persistent = 0
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(19) >= 1
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 24
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 1461
+
+;J214C着地--------------------------------------------------------------
+[StateDef 1461]
+Type = S
+MoveType = I
+Physics = S
+Ctrl = 0
+Anim = 1461
+SprPriority = 4
+MoveHitPersist = 1
+
+[State ]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State ]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 40, 0
+
+[State ]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;236C--------------------------------------------------------------
+[StateDef 1500]
+Type = C
+MoveType = A
+Physics = C
+Ctrl = 0
+Anim = 1500
+SprPriority = 3
+FaceP2 = (PrevStateNo=52)
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 0 || 1	;ダメージ
+Trigger1 = Var(5) := 0 || 1	;攻撃レベル
+Trigger1 = Var(6) := 0 || 1	;ヒットスパークX
+Trigger1 = Var(7) := 0 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 0 || 1	;スパーク種類
+Trigger1 = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -80*60
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = Time = 1
+Value = 1500, 100+(Random%2)
+Channel = 1
+
+[State オートマトン]
+Type = Helper
+Trigger1 = AnimElemTime(5) = [0,20]
+Trigger1 = AnimElemTime(5)%5 = 0
+StateNo = 1505
+PosType = P1
+Pos = -20, -35
+ID = 1500 +(AnimElemTime(5)/5)
+Size.XScale = 0.25
+Size.YScale = 0.25
+OwnPal = 1
+
+[State 反動]
+Type = VelSet
+Trigger1 = AnimElemTime(5) = [0,20]
+Trigger1 = AnimElemTime(5)%5 = 0
+X = -3
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = AnimElemTime(6) >= 0
+Value = 0
+
+[State CH判定消滅]
+Type = StateTypeSet
+Trigger1 = AnimElem = 9
+MoveType = I
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;236C弾--------------------------------------------------------------
+[StateDef 1505]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1505
+SprPriority = 4
+VelSet = 2, -2
+
+[State 重力]
+Type = VelAdd
+Trigger1 = 1
+Y = 0.5
+
+[State 発射音]
+Type = PlaySnd
+Trigger1 = Time = 0
+Value = 1500, 10
+Volume = -255
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = 1
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 着地]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 1506
+
+;236C弾_走行--------------------------------------------------------------
+[StateDef 1506]
+Type = S
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 1506
+SprPriority = 4
+VelSet = 0, 0
+
+;疑似常時監視=================================
+;ヒットスパーク-----------------------------------------------------------------
+[State ヒットエフェクト]
+Type = Helper
+Trigger1 = MoveHit = 1
+Trigger1 = NumTarget
+StateNo = 6000 +10*(Var(10)-1)
+PosType = P1
+Pos = Const(Size.Ground.Front) +Floor(P2BodyDist X) -Var(6), Var(7)
+OwnPal = 0
+Size.XScale = 0.4 +0.12*Var(5)
+Size.YScale = 0.4 +0.12*Var(5)
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+Persistent = 0
+
+;カウンターヒット--------------------------------------------------------------------
+[State CH判定]
+Type = VarSet
+Trigger1 = P2MoveType = A
+Trigger2 = Root,Var(8)&Floor(2.0**22 +0.5)
+var(8) = (Var(8)|8)
+
+[State CH判定OFF]
+Type = VarAdd
+TriggerAll = Var(8)&8
+Trigger1 = P2MoveType != A
+Trigger1 = !(MoveHit && NumTarget)
+var(8) = -8
+
+[State CH補正]
+Type = VarSet
+TriggerAll = FVar(7) := 1.00 || 1
+Trigger1 = Var(8)&8
+fvar(7) = 1.1
+
+[State 総合ダメージ補正]
+Type = VarSet
+Trigger1 = 1
+fvar(0) = Root,FVar(3)*Root,FVar(4)*FVar(7)
+
+;================================================
+
+[State 着地]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 初期設定]
+Type = Null
+Trigger1 = Time = 0
+Trigger1 = Var(4) := 30 || 1	;ダメージ
+Trigger1 = Var(5) := 3 || 1	;攻撃レベル
+Trigger1 = Var(6) := -10 || 1	;ヒットスパークX
+Trigger1 = Var(7) := -40 || 1	;ヒットスパークY
+Trigger1 = Var(10) := 2 || 1	;ヒットスパーク種類
+Trigger1 = 0
+
+[State 弾以外無敵]
+Type = HitBy
+Trigger1 = 1
+Value = SCA, AP
+IgnoreHitPause = 1
+
+[State 無敵]
+Type = NotHitBy
+Trigger1 = MoveContact
+Value = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 相殺]
+Type = HitOverRide
+Trigger1 = 1
+StateNo = 1507
+Attr = SCA, AA, AT, AP
+IgnoreHitPause = 1
+
+[State 展開音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 410, 10
+Volume = -255
+
+[State 走行]
+Type = VelSet
+Trigger1 = AnimElem = 6
+X = 4.5
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 48
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 0, 6+Var(5) +(Var(5)-1)*!!(Var(8)&8);7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)	;※
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = M
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S410, 11;1, Root,Var(44+Var(5))	;※
+Ground.Velocity = -1, -4
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -1, -5
+AirGuard.Velocity = -2, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 30 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+;-------------------------※
+
+[State ヒット定義(必殺技)]
+Type = HitDef
+Trigger1 = !MoveContact
+Trigger1 = !MoveReversed
+Trigger1 = !Helper(7000),Var(13) || !Helper(7000),Var(14)
+Priority = 2+Var(5), Hit
+Damage = Ceil(Var(4)*FVar(0)), Ceil(Var(4)*0.125*Root,FVar(0))
+GetPower = Ceil(Var(4)*Root,FVar(1)), Ceil(Var(4)*0.5*Root,FVar(1))
+GivePower = Ceil(Var(4)*Root,FVar(2)), Ceil(Var(4)*0.5*Root,FVar(2))
+PauseTime = 0, 6+Var(5) +(Var(5)-1)*!!(Var(8)&8);7+Var(5), 6+Var(5) +(Var(5)-1)*!!(Var(8)&8)	;※
+SparkNo = -1
+Guard.SparkNo = S6100
+SparkXY = Var(6), Var(7)
+GuardSound = S3, 0
+Ground.SlideTime = 40
+Ground.HitTime = IfElse( ( Var(15) := (9+2*Var(5) +Root,Var(12) +(4+(Var(5)>3))*!!(Var(8)&8) -Root,Var(13)) )<0, 0, Var(15))
+Guard.SlideTime = 40
+Guard.CtrlTime = 8+2*Var(5)
+Air.HitTime = 0
+YAccel = 0.5
+Kill = !( Root,Var(8)&Floor(2.0**24 +0.5) )
+;※-------------------------
+Attr = S, SP
+HitFlag = MAF
+GuardFlag = MA
+SprPriority = 4
+AnimType = H
+Ground.Type = Low
+HitSound = S410, 11;1, Root,Var(44+Var(5))	;※
+Ground.Velocity = -1, -4
+Guard.Velocity = -5
+Ground.CornerPush.VelOff = -4
+Guard.CornerPush.VelOff = -6.5
+Air.Velocity = -1, -5
+AirGuard.Velocity = -2, -4
+Fall = 1
+Air.Fall = 1
+Fall.Recover = 1
+Fall.RecoverTime = IfElse( ( Var(15) := ( 30 +(6+Var(5) +(Var(5)-1)*!!(Var(8)&8)) -Root,Var(13) ) )<0, 0, Var(15))
+;-------------------------※
+
+[State ヒット時]
+Type = ChangeState
+Trigger1 = MoveContact
+Value = 1507
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = FrontEdgeDist < -32
+Trigger2 = ScreenPos Y < -64
+
+;236C弾ヒット後--------------------------------------------------------------
+[StateDef 1507]
+Type = A
+MoveType = A
+Physics = N
+Ctrl = 0
+Anim = 9999
+SprPriority = 3
+VelSet = 0, 0
+MoveHitPersist = 1
+
+[State CH表示フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8)|Floor(2.0**23 +0.5) )
+Persistent = 0
+
+[State CH継続フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+Trigger1 = Var(8)&8
+var(8) = ( Root,Var(8) | Floor(2.0**22 +0.5) )
+
+[State 同技補正フラグ]
+Type = ParentVarSet
+Trigger1 = Time = 0
+Trigger1 = NumTarget
+Trigger1 = MoveHit
+var(18) = ( Root,Var(18) | Floor(2.0**18 +0.5) )
+
+[State 初段補正]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(0) = 3*2
+Persistent = 0
+
+[State コンボ開始]
+Type = ParentVarSet
+TriggerAll = !(Root,Var(8)&1024)
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+Trigger1 = NumTarget
+var(8) = (Root,Var(8)|1024)
+Persistent = 0
+
+[State 超必殺技以上でキャンセル可能]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1500
+Trigger1 = Time = 0
+Trigger1 = MoveContact
+var(2) = 2
+Persistent = 0
+
+[State MoveHit]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1500
+Trigger1 = Time = 0
+Trigger1 = MoveHit
+var(17) = 1
+Persistent = 0
+
+[State MoveGuarded]
+Type = ParentVarSet
+Trigger1 = Root,StateNo = 1500
+Trigger1 = Time = 0
+Trigger1 = MoveGuarded
+var(17) = 2
+Persistent = 0
+
+[State 爆風]
+Type = Explod
+Trigger1 = Time = 0
+Anim = 6060
+PosType = P1
+Pos = 14, -28
+OwnPal = 0
+Scale = 0.5, 0.5
+OnTop = 1
+IgnoreHitPause = 1
+PauseMoveTime = 999999
+SuperMoveTime = 999999
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = !NumTarget
+Trigger2 = Root,NumTarget
+
+
+;シマカゼ・フォワード---------------------------------------------------------------------------
+[StateDef 1600]
+Type = S
+Physics = S
+Anim = 1600
+SprPriority = 1
+Ctrl = 0
+
+[State 小細工]
+Type = Helper
+Trigger1 = AnimElem = 2
+Trigger1 = Random <= 400
+Trigger1 = PrevStateNo=[200,4999]
+Trigger1 = !( Var(8)&Floor(2.0**25 +0.5) )
+StateNo = 1605
+ID = 1600
+HelperType = Player
+
+[State 小細工]
+Type = Helper
+Trigger1 = AnimElem = 2
+Trigger1 = !NumHelper(1600)
+Trigger1 = Random <= 500
+Trigger1 = PrevStateNo=[200,4999]
+Trigger1 = !( Var(8)&Floor(2.0**25 +0.5) )
+StateNo = 1606
+ID = 1600
+HelperType = Player
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = AnimElem = 2
+var(27) = -100*60*IfElse( ( PrevStateNo=[200,4999] ) && !( Var(8)&Floor(2.0**25 +0.5) ), 2, 1)
+
+[State ダッシュ音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 110, 0
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = AnimElem = 2
+Value = 1600, 100+(Random%2)
+Channel = 1
+
+[State 空中判定]
+Type = StateTypeSet
+Trigger1 = AnimElem = 2
+StateType = A
+Physics = N
+
+[State 速度]
+Type = VelSet
+Trigger1 = AnimElem = 2
+X = 7
+Y = -5
+
+[State 重力]
+Type = VelAdd
+Trigger1 = Time = [3,12]
+Y = 0.5
+
+[State 上昇]
+Type = PosAdd
+TriggerAll = Time > 12
+Trigger1 = !Var(59)
+Trigger1 = Command = "holdup"
+Y = -2
+
+[State 下降]
+Type = VelSet
+TriggerAll = Time > 12
+Trigger1 = !Var(59)
+Trigger1 = Command = "holddown"
+Y = 2
+
+[State 噴射]
+Type = Explod
+Trigger1 = AnimElem = 2
+Anim = 118
+ID = 1600
+Pos = 10,-80
+PosType = P1
+SprPriority = -1
+BindTime = -1
+RemoveTime = -1
+OwnPal = 1
+RemoveOnGetHit = 1
+Scale = 0.3, 0.3
+
+[State キラキラ]
+Type = Helper
+Trigger1 = AnimElem = 2
+StateNo = 118
+PosType = P1
+Pos = 0, -60
+Facing = 1
+OwnPal = 1
+
+[State 着地]
+Type = ChangeState
+Trigger1 = Time >= 12
+Trigger1 = Pos Y >= 0
+Value = 52
+
+[State 終了]
+Type = ChangeState
+Trigger1 = Time >= 90
+Trigger2 = Time >= 20
+Trigger2 = !Var(59)
+Trigger2 = Command != "holdfwd"
+Trigger3 = Time >= 20
+Trigger3 = Var(59)
+Trigger3 = P2BodyDist X < 60
+Value = 111
+
+;対AIガード方向操作(仮)--------------------------------
+[StateDef 1605]
+Type = C
+MoveType = A
+Ctrl = 0
+Anim = 9999
+VelSet = 0,0
+
+[State 位置]
+Type = BindToRoot
+Trigger1 = 1
+Pos = 1, 1
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = Time = 20
+Trigger2 = Root,StateNo = 1600
+Trigger2 = Root,Time = 1
+
+;対AIガード方向操作(仮)--------------------------------
+[StateDef 1606]
+Type = A
+MoveType = A
+Ctrl = 0
+Anim = 9999
+VelSet = 0,0
+
+[State 位置]
+Type = BindToRoot
+Trigger1 = 1
+Pos = 1, 1
+
+[State 消滅]
+Type = DestroySelf
+Trigger1 = Time = 35
+Trigger2 = Root,StateNo = 1600
+Trigger2 = Root,Time = 1
+
+;シマカゼ・フォワード空中---------------------------------------------------------------------------
+[StateDef 1650]
+Type = A
+Physics = N
+Anim = 1650
+SprPriority = 1
+VelSet = 0, Vel Y*0.5
+Ctrl = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -100*60*IfElse( ( PrevStateNo=[200,4999] ) && !( Var(8)&Floor(2.0**25 +0.5) ), 2, 1)
+
+[State 速度]
+Type = VelSet
+Trigger1 = Vel Y >= 0
+Y = 0
+
+[State 空中行動済み]
+Type = VarSet
+Trigger1 = Time = 0
+var(8) = (Var(8)|4)
+
+[State ボイス]
+Type = PlaySnd
+Trigger1 = !Var(19)
+Trigger1 = AnimElem = 2
+Value = 1600, 100+(Random%2)
+Channel = 1
+
+[State ダッシュ音]
+Type = PlaySnd
+Trigger1 = AnimElem = 2
+Value = 110, 0
+
+[State 速度]
+Type = VelSet
+Trigger1 = AnimElem = 2
+X = 7
+
+[State 重力]
+Type = VelAdd
+Trigger1 = AnimElemTime(2) >= 0
+Trigger1 = Vel Y < 0
+Y = Const(Movement.YAccel)
+
+[State 噴射]
+Type = Explod
+Trigger1 = AnimElem = 2
+Anim = 118
+ID = 1600
+Pos = 10,-80
+PosType = P1
+SprPriority = -1
+BindTime = -1
+RemoveTime = -1
+OwnPal = 1
+RemoveOnGetHit = 1
+Scale = 0.3, 0.3
+
+[State キラキラ]
+Type = Helper
+Trigger1 = AnimElem = 2
+StateNo = 118
+PosType = P1
+Pos = 0, -60
+Facing = 1
+OwnPal = 1
+
+[State 上昇]
+Type = PosAdd
+Trigger1 = AnimElemTime(2) >= 0
+Trigger1 = Command = "holdup"
+Y = -2
+
+[State 下降]
+Type = PosAdd
+Trigger1 = AnimElemTime(2) >= 0
+Trigger1 = Command = "holddown"
+Y = 2
+
+[State 着地]
+Type = ChangeState
+Trigger1 = AnimElemTime(2) >= 0
+Trigger1 = Pos Y >= 0
+Value = 52
+
+[State 終了]
+Type = ChangeState
+Trigger1 = Time >= 90
+Trigger2 = Time >= 20
+Trigger2 = Command != "holdfwd"
+Value = 111
+
+;シマカゼ・ホバリング---------------------------------------------------------------------------
+[StateDef 1660]
+Type = A
+MoveType = A
+Physics = N
+Anim = 1660
+SprPriority = 1
+VelSet = Vel X*0.5, -3
+Ctrl = 0
+
+[State コンゴウゲージ消費]
+Type = VarAdd
+Trigger1 = Time = 1
+var(27) = -20*60*IfElse( ( PrevStateNo=[200,4999] ) && !( Var(8)&Floor(2.0**25 +0.5) ), 2, 1)
+
+[State ガード圏]
+Type = AttackDist
+Trigger1 = 1
+Value = 0
+
+[State 音]
+Type = PlaySnd
+Trigger1 = Time = 1
+Value = 110, 0
+Volume = -255
+
+[State 噴射]
+Type = Explod
+Trigger1 = Time = 1
+Anim = 1665
+ID = 1660
+Pos = 0,-80
+PosType = P1
+SprPriority = -1
+BindTime = -1
+RemoveTime = 15
+OwnPal = 1
+RemoveOnGetHit = 1
+Scale = 0.3, 0.3
+
+[State 重力]
+Type = VelSet
+Trigger1 = Time = 6
+Y = 0.5
+
+[State 重力]
+Type = VelAdd
+Trigger1 = Time = [0,5]
+Trigger2 = Time >= 15
+Y = 0.5
+
+[State ステート変更]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 52
+
+;シマカゼ・フォワード強制終了地上---------------------------------------------------------------------------
+[StateDef 1670]
+Type = S
+Physics = S
+SprPriority = 1
+Anim = 1670
+Ctrl = 0
+
+[State 終了]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
+
+;シマカゼ・フォワード強制終了空中---------------------------------------------------------------------------
+[StateDef 1671]
+Type = A
+Physics = N
+SprPriority = 1
+Anim = 111
+Ctrl = 0
+
+[State 減速]
+Type = VelAdd
+Trigger1 = Vel X > 3.0
+X = -0.5
+
+[State 重力]
+Type = VelAdd
+Trigger1 = 1
+Y = Const(Movement.YAccel)
+
+[State 着地]
+Type = ChangeState
+Trigger1 = Vel Y > 0
+Trigger1 = Pos Y >= 0
+Value = 1672
+
+;シマカゼ・フォワード強制終了着地---------------------------------------------------------------------------
+[StateDef 1672]
+Type = S
+Physics = S
+SprPriority = 1
+Anim = 1672
+Ctrl = 0
+
+[State 着地]
+Type = VelSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 着地]
+Type = PosSet
+Trigger1 = Time = 0
+Y = 0
+
+[State 終了]
+Type = ChangeState
+Trigger1 = AnimTime = 0
+Value = 0
+Ctrl = 1
