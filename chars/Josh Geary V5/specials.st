@@ -16,6 +16,10 @@ velset=0,0
 type = VelSet
 trigger1 =animelem =3
 x = 9
+[State 0, VelSet]
+type = VelSet
+trigger1 =animelem =3&&command = "holdup"
+y = -4
 
 [State 1122,Valadd]
 type = Veladd
@@ -56,7 +60,7 @@ ground.hittime  = 12
 ground.velocity = -6,-2
 airguard.velocity = -1,0
 air.type = High
-air.velocity = -3.8,-3
+air.velocity = -3.8,ifelse(command = "holdup",-6,-3)
 air.hittime = 12
 
 [State 0, Damage Dampener]

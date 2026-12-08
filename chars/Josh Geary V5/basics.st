@@ -884,7 +884,7 @@ ground.velocity = -4
 guard.velocity = -10.6
 airguard.velocity = -6
 air.type = low
-air.velocity = 0, vel y * 0.9
+air.velocity = 0, (vel y * 0.9)-(ifelse(p2dist y<0,0,p2dist y/20))
 down.velocity = -4, -4
 yaccel = ifelse((Var(3) = 1) && (Vel Y < 0), 0.37,0.41)
 p2facing = 1
@@ -1107,7 +1107,7 @@ ground.velocity = -2
 guard.velocity = -17
 airguard.velocity = -6
 air.type = Low
-air.velocity = 0,vel y * 0.9
+air.velocity = 0,vel y * 0.9-(ifelse(p2dist y<0,0,p2dist y/20))
 down.velocity = -4,-2
 yaccel = ifelse((Var(3) = 1) && (Vel Y < 0), 0.27,0.31)
 p2facing = 1
