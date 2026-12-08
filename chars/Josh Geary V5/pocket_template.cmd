@@ -115,12 +115,12 @@ time = 15
 Rolling Attack
 [Command]
 name = "rollingA"
-command = ~10$B, F, x
+command = ~D, B, x
 time = 15
 
 [Command]
 name = "rollingB"
-command = ~10$B, F, y
+command = ~D, B, y
 time = 15
 
 
@@ -425,7 +425,8 @@ triggerall = !var(14)
 triggerall = command = "rollingA" || command = "rollingB"
 trigger1 = StateType = s
 trigger1 = ctrl
-trigger2 = stateno = [200,420] && MoveContact
+trigger2 = stateno = [200,420]||stateno=440 
+trigger2= MoveContact
 
 ;===========================================================================
 ;---------------------------------------------------------------------------
@@ -438,7 +439,7 @@ trigger2 = stateno = [200,420] && MoveContact
 type = ChangeState
 value = 1030
 triggerall = !var(16)
-triggerall = command = "claw" || stateno = 100 && command = "x" 
+triggerall = command = "claw" || stateno = 100 && command = "x" ||command = "kick" || stateno = 100 && command = "y" 
 trigger1 = StateType = s
 trigger1 = ctrl
 trigger2 = stateno = [200,420] && MoveContact
@@ -627,13 +628,11 @@ triggerall = command = "x"
 triggerall = command = "holddown"
 trigger1 = statetype = C
 trigger1 = ctrl
-trigger2 = stateno = 200 && MoveContact
-trigger3 = stateno = 210 && MoveContact
-trigger4 = stateno = 220 && MoveContact
-trigger5 = stateno = 230 && MoveContact
-trigger6 = !var(11) && (stateno = 400) && MoveContact && PrevStateNo != 400 || var(11) &&(stateno = 400) 
-trigger7 = stateno = 410 && MoveContact && var(11)
-trigger8 = stateno = 440 && MoveContact && var(11)
+trigger2 = stateno = 200 ||stateno = 210||stateno = 220||stateno = 230
+trigger2 = MoveContact
+trigger3 = !var(11) && (stateno = 400) && MoveContact && PrevStateNo != 400 || var(11) &&(stateno = 400) 
+trigger4 = stateno = 410||stateno = 440
+trigger4 = MoveContact && var(11)
 ;Crouch Strong Punch
 [State -1]
 type = ChangeState
@@ -643,10 +642,10 @@ triggerall = command = "y"
 triggerall = command = "holddown"
 trigger1 = statetype = C
 trigger1 = ctrl
-trigger2 = stateno = 200 && MoveContact
-trigger3 = stateno = 210 && MoveContact
+trigger2 = stateno = 200||stateno = 210||stateno = 220||stateno = 230||stateno = 400 ||stateno = 420||stateno = 430
+trigger2 = MoveContact
 trigger4 = stateno = 220 && MoveContact
-trigger5 = stateno = 230 && MoveContact
+trigger5 = stateno = 230 && MoveContact||stateno = 240 && MoveContact
 trigger6 = stateno = 400 && MoveContact
 trigger7 = stateno = 420 && MoveContact
 trigger8 = stateno = 430 && MoveContact
