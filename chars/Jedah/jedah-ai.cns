@@ -1,0 +1,398 @@
+; Jedah's AI routines
+; Written by Deuce (deucemugen@hotmail.com), © 2001 Deuce
+; Updated with permission by Baby Bonnie Hood (bbhood217@yahoo.com)
+
+;===========================================================================
+; Jump Start
+[Statedef 340]
+type    = S
+physics = S
+anim = 40
+ctrl = 0
+sprpriority = 1
+
+[State 340, 1]
+type = VarSet
+triggerall = var(7) = 0
+trigger1 = Time = 0
+sysvar(1) = 0
+
+[State 340, 2]
+type = VarSet
+trigger1 = var(7) = 0
+;trigger1 = command = "holdfwd"
+sysvar(1) = 1
+
+[State 340, 3]
+type = null;VarSet
+triggerall = var(7) = 0
+trigger1 = command = "holdback"
+sysvar(1) = -1
+
+[State 340, 4]
+type = VelSet
+triggerall = var(7) = 0
+trigger1 = AnimTime = 0
+x = ifelse(sysvar(1)=0, const(velocity.jump.neu.x), ifelse(sysvar(1)=1, const(velocity.jump.fwd.x), const(velocity.jump.back.x)))
+y = const(velocity.jump.y)
+
+[State 340, 5]
+type = VelSet
+triggerall = var(7) = 0
+trigger1 = AnimTime = 0
+trigger1 = prevstateno = 100 ;RUN_FWD
+trigger1 = sysvar(1) = 1
+x = const(velocity.runjump.fwd.x)
+
+[State 340, 6]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = IfElse((var(7)>0),510,50)
+ctrl = 1
+
+
+;===========================================================================
+;AI COMMANDS
+;===========================================================================
+[Statedef -3]
+
+; CPU Activation
+[State -3, SetAI]
+type = VarSet
+triggerall = !var(50)
+triggerall = RoundState = 2
+triggerall = Alive
+triggerall = IsHomeTeam
+trigger1 = TeamSide = 2
+trigger2 = MatchNo > 1
+var(50) = 1
+
+[State -3, Unfair]
+type = VarSet
+triggerall = RoundState = 2
+trigger1 = Alive
+trigger1 = var(50) != 1
+trigger1 = NumPartner
+trigger1 = ID > Partner,ID
+trigger1 = TeamSide = 2
+var(50) = 1
+
+[State -3, AI Helper - Compatibly Partnered Version]
+type = Helper
+trigger1 = !var(50)
+trigger1 = !NumHelper(9742)
+trigger1 = RoundState = 2
+trigger1 = Alive
+trigger1 = NumPartner
+trigger1 = Partner,SelfAnimExist(9741)
+HelperType = normal
+name = "AI Helper (Simul Version)"
+ID = 9742
+pos = 9999999,99999
+StateNo = 9742
+KeyCtrl = 1
+PauseMoveTime = 2147483647
+SuperMoveTime = 2147483647
+
+[State -3, AI Helper]
+type = Helper
+triggerall = !var(50)
+triggerall = !NumHelper(9741)
+triggerall = RoundState = 2
+triggerall = Alive
+trigger1 = !NumPartner
+trigger2 = !(Partner,SelfAnimExist(9741))
+HelperType = normal
+name = "AI Helper"
+ID = 9741
+pos = 9999999,99999
+StateNo = 9741
+KeyCtrl = 1
+PauseMoveTime = 2147483647
+SuperMoveTime = 2147483647
+
+[State -3, TurnBackOnAI]
+type = VarSet
+trigger1 = var(50) = -2
+trigger1 = RoundState = 2
+trigger1 = Alive
+var(50) = 1
+
+[State -3, XOR]
+type = VarSet
+triggerall = var(50) != 1
+triggerall = !var(52)
+triggerall = var(51) = GameTime-1
+trigger1 = command = "a" ^^ command = "a2"
+trigger2 = command = "b" ^^ command = "b2"
+trigger3 = command = "c" ^^ command = "c2"
+trigger4 = command = "x" ^^ command = "x2"
+trigger5 = command = "y" ^^ command = "y2"
+trigger6 = command = "z" ^^ command = "z2"
+trigger7 = command = "s" ^^ command = "s2"
+trigger8 = command = "hold_a" ^^ command = "hold_a2"
+trigger9 = command = "hold_b" ^^ command = "hold_b2"
+trigger10 = command = "hold_c" ^^ command = "hold_c2"
+trigger11 = command = "hold_x" ^^ command = "hold_x2"
+trigger12 = command = "hold_y" ^^ command = "hold_y2"
+trigger13 = command = "hold_z" ^^ command = "hold_z2"
+trigger14 = command = "hold_s" ^^ command = "hold_s2"
+trigger15 = command = "holdfwd" ^^ command = "holdfwd2"
+trigger16 = command = "holdback" ^^ command = "holdback2"
+trigger17 = command = "holdup" ^^ command = "holdup2"
+trigger18 = command = "holddown" ^^ command = "holddown2"
+trigger19 = command = "recovery" ^^ command = "recovery2"
+var(50) = 1
+
+[State -3, fiXOR]
+type = VarSet
+trigger1 = !HitPauseTime
+trigger2 = var(51) < GameTime-1
+var(52) = HitPauseTime
+IgnoreHitPause = 1
+
+[State -3, GameTimeVar]
+type = VarSet
+trigger1 = 1
+var(51) = GameTime
+IgnoreHitPause = 1
+
+;-| Defense |-----------------------
+[State -3, Crouch Guard]
+type = Null ;ChangeState
+value = 131
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = statetype != A && ctrl
+trigger1 = p2movetype = A && p2statetype = C
+trigger2 = enemynear, numproj > 0
+
+[State -3, Stand Guard]
+type = Null ;ChangeState
+value = 120
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = p2movetype = A && p2statetype != C
+trigger1 = statetype != A && ctrl && p2bodydist x < 70
+
+[State -3, AI]
+type = ChangeState
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = StateType != A
+triggerall = P2statetype != C
+triggerall = (P2Movetype = A) || (enemy,NumProj)
+trigger1 = ctrl = 1
+value = 130
+
+[State -3, AI]
+type = ChangeState
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = StateType != A
+triggerall = P2statetype = C
+triggerall = (P2Movetype = A) || (enemy,NumProj)
+trigger1 = stateno = 150
+value = 152
+
+[State -3, AI]
+type = ChangeState
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = StateType != A
+triggerall = P2statetype = C
+triggerall = (P2Movetype = A) || (enemy,NumProj)
+trigger1 = ctrl = 1
+value = 131
+
+[State -3, AI]
+type = ChangeState
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = StateType != A
+triggerall = P2statetype != C
+triggerall = (P2Movetype = A) || (enemy,NumProj)
+trigger1 = stateno = 152
+value = 150
+
+[State -3, Guard Cancel]
+type = ChangeState
+value = 1300 + (1000 * (PalNo = 7))
+triggerall = RoundState = 2 && alive && Var(50) = 1
+trigger1 = random < 50 && var(8) < 12 && p2bodydist x < 70 && stateno = [150,153]
+
+;-| Offense |-----------------------
+[State -3, FinaleRosso]
+type = ChangeState
+value = 3100
+triggerall = power >= 1000 && ctrl && statetype != A
+triggerall = statetype != A && Var(50) = 1 && roundstate = 2 && alive
+trigger1 = NumHelper(1000) = 1
+trigger1 = helper(1000), stateno = 1020 && p2bodydist x > 60 && ctrl && p2stateno = [120,130]
+trigger2 = p2bodydist x > 100 && p2movetype = A && p2statetype != A
+
+[State -3, FinaleRosso]
+type = ChangeState
+value = 3000
+triggerall = power >= 1000 && ctrl && statetype != A && statetype != A && Var(50) = 1 && roundstate = 2 && alive
+triggerall = NumHelper(3010) = 0 && p2statetype != L
+trigger1 = NumHelper(1000) = 1
+trigger1 = helper(1000), stateno = 1020 && p2bodydist x < 60 && ctrl && p2stateno = [120,130]
+trigger2 = p2bodydist x > 100 && p2statetype != A && random < 100
+
+[State -3, Pursuit]
+type = ChangeState
+value = 1400 + (1000 * (power >= 1000 || PalNo = 7))
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1 && random < 100
+trigger1 = p2statetype = L && ctrl && p2stateno != 5120
+
+[State -3, Jab]
+type = ChangeState
+value = 200
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1 && random < 300 && ctrl
+trigger1 = p2bodydist x < 20 && p2statetype != A
+
+[State -3, Jump]
+type = ChangeState
+value = 340
+triggerall = statetype != A && Var(50) = 1 && roundstate = 2 && alive && ctrl
+trigger1 = random < 100 && p2bodydist x > 100
+
+[State -3, ProjectileKill]
+type = ChangeState
+value = 1200 + (1000 * (PalNo = 7))
+triggerall = RoundState = 2 && alive && Var(50) = 1
+triggerall = statetype != A && ctrl
+trigger1 = enemynear, numproj > 0 && random < 200
+
+[State -3, Aerial Dio=Sega]
+type = ChangeState
+value = IfElse(random<300, 1051 + (((power>=1000&&random<200)||PalNo=7)*999), 1052 + (((power>=1000&&random<200)||PalNo=7)*998))
+triggerall = numhelper(1000) = 0 && p2bodydist x > 50
+triggerall = statetype = A && Var(50) = 1 && roundstate = 2 && alive && ctrl && pos y < -40
+;trigger1 = helper(1000), stateno = 1020 && p2bodydist x > 60 && p2stateno = [120,130]
+trigger1 = random < 100 && pos y < -30
+
+[State -3, Ira=Spinta]
+type = ChangeState
+value = IfElse(random<300, 1101 + ((power>=1000||PalNo=7)*999), 1102 + ((power>=1000||PalNo=7)*998))
+triggerall = statetype = A && Var(50) = 1 && roundstate = 2 && alive && ctrl && pos y < -40
+trigger1 = random < 100 && NumHelper(1000) = 1
+trigger1 = helper(1000), stateno = 1020 && p2bodydist x > 60 && p2stateno = [120,130]
+trigger2 = random < 100 && p2statetype != A && p2bodydist x = [60,100]
+
+[State -3, Sangue Passare]
+type = ChangeState
+value = 1500
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1 && random < 500
+trigger1 = statetype != A && ctrl && p2statetype != A && p2movetype != H && p2bodydist x < 20 && p2statetype != L
+
+[State -3, Nero=Fatica]
+type = ChangeState
+value = 1200 + (1000 * (power >= 1000 || PalNo = 7))
+triggerall = statetype != A && Var(50) = 1 && roundstate = 2 && alive && ctrl && p2bodydist x < 40
+trigger1 = enemynear, vel x > 0 && enemynear, vel y > 0 && p2statetype = A
+trigger2 = numhelper(1000) && ctrl && p2statetype = S
+trigger2 = helper(1000), movehit && p2bodydist x < 30
+trigger3 = p2statetype = S
+
+[State -3, Dio=Sega]
+type = ChangeState
+value = IfElse(random<334,1000+(1000*(PalNo=7)), IfElse(random<500,1001+(999*(PalNo=7)),1002+(998*(PalNo=7))))
+triggerall = numhelper(1000) = 0
+triggerall = statetype != A && Var(50) = 1 && roundstate = 2 && alive
+trigger1 = statetype != A && ctrl && p2bodydist x > 40 && prevstateno != 3150
+
+[State -3, Short]
+type = ChangeState
+value = 230 + (200 * random < 500)
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1
+trigger1 = stateno = 200 && movecontact && random < 800
+
+[State -3, Strong]
+type = ChangeState
+value = 210 + (200 * random < 500)
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1
+trigger1 = stateno = 200 && movecontact && random < 700
+trigger2 = stateno = 400 && movecontact && random < 800
+trigger3 = stateno = 230 && movecontact && random < 900
+trigger4 = stateno = 430 && movecontact ;&& random < 500
+
+[State -3, Forward]
+type = ChangeState
+value = 240 + (200 * random < 500)
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1
+trigger1 = stateno = 200 && movecontact && random < 700
+trigger2 = stateno = 400 && movecontact && random < 800
+trigger3 = stateno = 230 && movecontact && random < 900
+trigger4 = stateno = 430 && movecontact ;&& random < 500
+
+[State -3, Fierce]
+type = ChangeState
+value = 220 + (200 * random < 500)
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1
+trigger1 = stateno = 200 && movecontact && random < 700
+trigger2 = stateno = 400 && movecontact && random < 500
+trigger3 = stateno = 230 && movecontact && random < 500
+trigger4 = stateno = 430 && movecontact && random < 500
+trigger5 = stateno = 210 && movecontact && random < 500
+trigger6 = stateno = 410 && movecontact && random < 500
+trigger7 = stateno = 240 && movecontact && random < 500
+trigger8 = stateno = 440 && movecontact && random < 500
+
+[State -3, Roundhouse]
+type = ChangeState
+value = 450 ; + (200 * random < 500)
+triggerall = statetype != A && roundstate = 2 && Var(50) = 1
+trigger1 = stateno = 200 && movecontact && random < 500
+trigger2 = stateno = 400 && movecontact && random < 500
+trigger3 = stateno = 230 && movecontact && random < 500
+trigger4 = stateno = 430 && movecontact && random < 500
+trigger5 = stateno = 210 && movecontact && random < 500
+trigger6 = stateno = 410 && movecontact && random < 500
+trigger7 = stateno = 240 && movecontact && random < 500
+trigger8 = stateno = 440 && movecontact && random < 500
+trigger9  = stateno = 220 && movecontact && random < 500
+trigger10 = stateno = 420 && movecontact && random < 500
+
+[State -3, Air Jab]
+type = ChangeState
+value = 600
+triggerall = statetype = A && roundstate = 2 && Var(50) = 1 && random < 300 && ctrl
+trigger1 = p2bodydist x < 20 && ctrl
+
+[State -3, Air Short]
+type = ChangeState
+value = 630
+triggerall = statetype = A && roundstate = 2 && Var(50) = 1
+trigger1 = p2bodydist x < 20 && random < 800 && ctrl
+trigger2 = (stateno = 600 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 800)
+
+[State -3, Air Strong]
+type = ChangeState
+value = 610
+triggerall = statetype = A && roundstate = 2 && Var(50) = 1
+trigger1 = (stateno = 600 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 700)
+trigger2 = (stateno = 630 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 900)
+
+[State -3, Air Forward]
+type = ChangeState
+value = 640
+triggerall = statetype = A && roundstate = 2 && Var(50) = 1
+trigger1 = (stateno = 600 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 700)
+trigger2 = (stateno = 610 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 800)
+trigger3 = (stateno = 630 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 900)
+
+[State -3, Air Fierce]
+type = ChangeState
+value = 620
+triggerall = statetype = A && roundstate = 2 && Var(50) = 1
+trigger1 = (stateno = 600 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 200)
+trigger2 = (stateno = 610 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 500)
+trigger3 = (stateno = 630 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 200)
+trigger4 = (stateno = 640 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 900)
+
+[State -3, Air Roundhouse]
+type = ChangeState
+value = 650
+triggerall = statetype = A && roundstate = 2 && Var(50) = 1
+trigger1 = (stateno = 600 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 200)
+trigger2 = (stateno = 610 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 300)
+trigger3 = (stateno = 620 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 200)
+trigger4 = (stateno = 630 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 200)
+trigger5 = (stateno = 640 && movecontact) && (prevstateno != [100,110]) && (prevstateno != 670) && (random < 300)
+

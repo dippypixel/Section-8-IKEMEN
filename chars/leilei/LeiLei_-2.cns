@@ -1,0 +1,110 @@
+;
+; var(5)    チェーンコンボをチェック
+;
+;
+; var(40)   暗器砲＿弱のルートチェック
+; var(45)   暗器砲＿気絶暗器のぴより時間
+;
+
+; その他
+; var(58)   ＣＰＵ判定用のフラグ
+; Var(59)　 叩きつけ系で受身コマンドを入力された時のフラグ
+;           
+; fvar(23)   旋風舞＿鎖Ｘ軸
+; fvar(24)   旋風舞＿鎖Ｙ軸
+; fvar(30)   旋風舞＿Ｙ軸保存用
+
+[Statedef -2]
+
+;---------------------------------------------------------------------------
+;デバック表示
+[State -2, S DisplayToClipboard]
+type = DisplayToClipboard
+triggerall = IsHelper = 0
+trigger1 = 1
+text="HitPause = %d, var(40) = %d fvar(31) %f PosY %d var(0) %d\n"
+params = HitPauseTime,var(40),fvar(31),floor(Pos Y), var(0)
+ignorehitpause = 1
+
+[State -2, S DisplayToClipboard]
+type = AppendToClipboard
+triggerall = NumHelper(1350) >= 1
+trigger1 = 1
+text="H,fvar(23) %d, H,fvar(24) %d, H,fvar(25) %d, cos1000 %d, PosSetY %d"
+params = floor(helper(1350),fvar(23)),floor(helper(1350),fvar(24)),floor(helper(1350),fvar(25)),floor( 1000 * cos(2*pi* ((Helper(1350),fvar(25)) /1160)) ),floor(fvar(31)) - 175 + floor( 160 * cos(2*pi* ((Helper(1350),fvar(25)) /1200)) )
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+; ダメージ受けたとき声を出す 強攻撃
+[State -2, HitAttack]
+type = PlaySnd
+triggerall = Random < 300
+triggerall = Time = 1
+trigger1 = anim = 5002
+trigger2 = anim = 5012
+trigger3 = anim = 5022
+persistent = 0
+value = 2, 0
+
+; こかされたとき声を出す
+[State -2, HitAttack Trip]
+type = PlaySnd
+triggerall = Random < 700
+triggerall = Time = 1
+trigger1 = anim = 5071
+persistent = 0
+value = 2, 1
+
+
+;---------------------------------------------------------------------------
+; ジャンプ音を鳴らす
+[State -2, 10]
+type = PlaySnd
+triggerall = time = 1
+trigger1 = StateNo = 40
+trigger2 = StateNo = 105
+value = 1, 0
+
+; 着地時の演出
+[State -2, Land]
+type = PlaySnd
+triggerall = time = 1
+trigger1 = stateno = 52
+value = 2, 9
+
+;---------------------------------------------------------------------------
+; ピヨりマーク
+[State -2, Dizzy]
+type = Explod
+triggerall = time = 1
+trigger1 = Anim = 5300
+anim = 5310
+ID = 5310
+sprpriority = 4
+postype = p1
+pos = 10, -95
+bindtime = -1
+removetime = -1
+ownpal = 1
+removeongethit = 1
+
+; ピヨりマークの消去
+[State -2, Dizzy]
+type = RemoveExplod
+triggerall = time = 1
+trigger1 = Anim != 5300
+ID = 5310
+
+;---------------------------------------------------------------------------
+; チェーンコンボを判定
+[State -2, 10]
+type = VarSet
+triggerall = stateno = [200,450]
+trigger1 = PrevStateNo = [200,450]
+var(5) = 1
+
+[State -2, 10]
+type = VarSet
+trigger1 = stateno != [200,450]
+var(5) = 0
+
