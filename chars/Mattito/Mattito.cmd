@@ -688,10 +688,10 @@ value = 1310
 triggerall = var(59) != 1 
 triggerall = var(11) <2 
 triggerall = command = "slide2"
-trigger1 = statetype != A
+triggerall = statetype != A
 trigger1 = ctrl && (stateno!=[1300,1310])
 trigger2 = ((stateno=[200,250])||(stateno=[400,420])||(stateno=[430,450])) && (movecontact)
-
+trigger3= helper(1121),movehit && stateno=1120||helper(1111),movehit && stateno=1110
 ;---------------------------------------------------------------------------
 ; Slide
 [State -1, Slide]
@@ -700,9 +700,10 @@ value = 1300
 triggerall = var(59) != 1
 triggerall = var(11) <2 
 triggerall = command = "slide1"
-trigger1 = statetype != A
+triggerall = statetype != A
 trigger1 = ctrl && (stateno!=[1300,1310])
 trigger2 = ((stateno=[200,250])||(stateno=[400,420])||(stateno=[430,450])) && (movecontact)
+trigger3= helper(1121),movehit && stateno=1120||helper(1111),movehit && stateno=1110
 
 ;---------------------------------------------------------------------------
 ; Run Fwd
@@ -754,6 +755,7 @@ value = 200
 triggerall = var(59) != 1
 triggerall = command = "x"
 triggerall = command != "holddown"
+triggerall = statetype != A
 trigger1 = statetype = S
 trigger1 = ctrl 
 trigger2 = stateno = 100 || stateno = 105
@@ -768,6 +770,7 @@ value = 220
 triggerall = var(59) != 1
 triggerall = command = "holdfwd" &&  command = "y"
 triggerall = command != "holddown"
+triggerall = statetype != A
 trigger1 = statetype = S
 trigger1 = ctrl
 trigger2 = stateno = 100 || stateno = 105
@@ -782,6 +785,7 @@ value = 210
 triggerall = var(59) != 1
 triggerall = command = "y"
 triggerall = command != "holddown"
+triggerall = statetype != A
 trigger1 = statetype = S
 trigger1 = ctrl
 trigger2 = stateno = 100 || stateno = 105
@@ -810,6 +814,7 @@ value = 230
 triggerall = var(59) != 1
 triggerall = command = "a"
 triggerall = command != "holddown"
+triggerall = statetype != A
 trigger1 = statetype = S
 trigger1 = ctrl 
 trigger2 = stateno = 100 || stateno = 105
@@ -824,6 +829,7 @@ value = 250
 triggerall = var(59) != 1
 triggerall = command = "b"
 triggerall = command != "holddown"
+triggerall = statetype != A
 trigger1 = statetype = S
 trigger1 = ctrl
 trigger2 = stateno = 100 || stateno = 105
@@ -838,6 +844,7 @@ value = 400
 triggerall = var(59) != 1
 triggerall = command = "x"
 triggerall = command = "holddown"
+triggerall = statetype != A
 trigger1 = statetype = C
 trigger1 = ctrl
 trigger2 = (stateno = 200||stateno = 230||stateno = 400||stateno = 430) && movecontact
@@ -850,6 +857,7 @@ value = 420
 triggerall = var(59) != 1
 triggerall = command = "y"
 triggerall = command = "holddown"
+triggerall = statetype != A
 trigger1 = statetype = C
 trigger1 = ctrl
 trigger2 = (stateno = 200||stateno = 230||stateno = 240||stateno = 400||stateno = 430) && movecontact
@@ -862,6 +870,7 @@ value = 430
 triggerall = var(59) != 1
 triggerall = command = "a"
 triggerall = command = "holddown"
+triggerall = statetype != A
 trigger1 = statetype = C
 trigger1 = ctrl
 trigger2 = (stateno = 200||stateno = 230||stateno = 400||stateno = 430) && movecontact
@@ -874,6 +883,7 @@ value = 450
 triggerall = var(59) != 1
 triggerall = command = "b"
 triggerall = command = "holddown"
+triggerall = statetype != A
 trigger1 = statetype = C
 trigger1 = ctrl
 trigger2 = (stateno = 200||stateno = 230||stateno = 240||stateno = 400||stateno = 430) && movecontact
