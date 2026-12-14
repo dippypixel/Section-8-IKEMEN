@@ -1817,7 +1817,7 @@ value = 2100
 triggerall = (fvar(35)<5 && ifelse((anim!=[5,6]),command = "QCFx2K",command = "QCBx2K")) || (var(52) = [2100,2101])
 ;triggerall = command = "holddown" || statetype = A
 triggerall = !numhelper(2100)
-triggerall = power >= 1000
+triggerall = power >= 2000
 trigger1 = var(9)
 trigger2 =  var(9) || (stateno = [1000,1020]) || (stateno = [1200,1220]) || (stateno = 2200 && time >= 64) || (stateno = [1500,1570]) || (stateno = [1400,1410]) || stateno = 1600 || stateno = 1610 || stateno = 1101
 trigger3 = stateno = 1200
