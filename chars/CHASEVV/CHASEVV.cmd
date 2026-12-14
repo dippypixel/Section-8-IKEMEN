@@ -32,7 +32,7 @@ command = ~D, DF,F, a
 
 [Command]
 name = "Special3"
-command = ~5B, F, a
+command = ~B, F, a
 
 [Command]
 name = "Uppercut"
