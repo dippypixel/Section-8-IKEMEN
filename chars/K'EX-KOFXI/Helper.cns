@@ -1,0 +1,1982 @@
+;-----------------------------------------------------------------------------
+; ここからはヘルパーのステート
+;-----------------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;飛び道具を当てたときのスロー処理
+;---------------------------------------------------------------------------
+;スロー処理
+
+[Statedef 4900]
+type     = A
+movetype = I
+physics  = N
+juggle   = 0
+ctrl     = 0
+anim     = 9999
+sprpriority = 1
+
+[State 1001,]
+type = Pause
+triggerall = p2life > 0
+trigger1 = (GameTime%3) = 0
+trigger1 = time = [0,20]
+time = 1
+
+[State 1001,]
+type = Pause
+triggerall = p2life > 0
+trigger1 = (GameTime%6) = 0
+trigger1 = time = [21,30]
+time = 1
+
+[State 4110, DestroySelf]
+type = DestroySelf
+trigger1 = time = 31
+
+;-----------------------------------------------------------------------------
+; 炎属性エフェクト(通常)
+;-----------------------------------------------------------------------------
+[Statedef 6100]
+type     = A
+movetype = I
+physics  = N
+juggle   = 0
+ctrl     = 0
+anim     = 9999
+sprpriority = 1
+
+[state 6100, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+flag2 = invisible
+
+[state 6100, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = s13,0
+
+[state 6100, PosSet]
+type = PosSet
+trigger1 = 1
+x = enemy,pos x
+y = enemy,pos y
+
+[state 6100, Explod]
+type = Explod
+triggerall = p2movetype = H
+trigger1 = time >= 2
+trigger1 = time % 4 = 0
+anim = 6100 + random%2
+id = 6100
+sprpriority = 5
+postype = p1
+pos = 20 - (random%40),-20 - (random%90)
+bindtime = 1
+
+[state 6100, DestroySelf]
+type = DestroySelf
+trigger1 = time >= 40
+
+;---------------------------------------------------------------------------
+[Statedef 6101]
+type     = A
+movetype = I
+physics  = N
+juggle   = 0
+ctrl     = 0
+anim     = 9999
+sprpriority = 1
+
+[state 6100, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+flag2 = invisible
+
+[state 6100, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = s13,2
+
+[state 6100, PosSet]
+type = PosSet
+trigger1 = 1
+x = enemy,pos x
+y = enemy,pos y
+
+[state 6100, Explod]
+type = Explod
+triggerall = p2movetype = H
+trigger1 = time >= 2
+trigger1 = time % 4 = 0
+anim = 6100 + random%2
+id = 6100
+sprpriority = 5
+postype = p1
+pos = 20 - (random%40),-20 - (random%90)
+bindtime = 1
+
+[state 6100, DestroySelf]
+type = DestroySelf
+trigger1 = time >= 40
+
+;-----------------------------------------------------------------------------
+; 電気属性エフェクト
+;-----------------------------------------------------------------------------
+[Statedef 6120]
+type     = A
+movetype = I
+physics  = N
+juggle   = 0
+ctrl     = 0
+anim     = 9999
+sprpriority = 1
+
+[state 6120, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+flag2 = invisible
+
+[state 6120, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = s13,5
+
+[state 6120, PosSet]
+type = PosSet
+trigger1 = 1
+x = enemy,pos x
+y = enemy,pos y
+
+[state 6120, Explod]
+type = Explod
+triggerall = p2movetype = H
+trigger1 = time >= 2
+trigger1 = time % 4 = 0
+anim = 6120 + random%2
+id = 6120
+sprpriority = 5
+postype = p1
+pos = 20 - (random%40),-20 - (random%90)
+bindtime = 1
+
+[state 6120, DestroySelf]
+type = DestroySelf
+trigger1 = time >= 40
+
+;-----------------------------------------------------------------------------
+; カウンターヒット表示
+;-----------------------------------------------------------------------------
+[Statedef 6500]
+type    = S
+movetype= I
+physics = S
+anim = 9999
+velset = 0,0
+poweradd = 0
+ctrl = 0
+sprpriority = -5
+
+;文字
+[State 1]
+type = Explod
+trigger1 = Teamside = 1
+trigger1 = time = 0
+anim = 6500
+ID = 6500
+pos = -8,105
+postype = Left
+facing = 1
+scale = 0.5,0.5
+bindtime = -1
+sprpriority = 20
+ownpal = 1
+ontop = 1
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 0
+
+[State 6500, 文字]
+type = Explod
+trigger1 = Teamside = 2
+trigger1 = time = 0
+anim = 6501
+ID = 6500
+pos = 8,105
+postype = right
+facing = 1
+scale = 0.5,0.5
+bindtime = -1
+sprpriority = 20
+ownpal = 1
+ontop = 1
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 0
+
+[State 6500, VarSet]
+type = VarSet
+trigger1 = time = 0
+fvar(0) = 0
+
+[State 6500, VarAdd]
+type = VarAdd
+trigger1 = time > 10
+fvar(0) = .1
+
+[State 6500, ModifyExplod]
+type = ModifyExplod
+trigger1 = NumExplod(6500)
+ID = 6500
+scale = .5,ifelse(time<=11,.02,ifelse(time>=20,.5,fvar(0)/1.4))
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 1]
+type = DestroySelf
+trigger1 = NumExplod(6500) = 0
+
+;-----------------------------------------------------------------------------
+; ガードクラッシュ表示
+;-----------------------------------------------------------------------------
+[Statedef 6510]
+type    = S
+movetype= I
+physics = S
+anim = 9999
+velset = 0,0
+poweradd = 0
+ctrl = 0
+sprpriority = -5
+
+[State 6510, ガードクラッシュ・フラッシュ]
+type = EnvColor
+trigger1 = time = 0
+value = 255,255,255
+time = 1
+under = 1
+ignorehitpause = 1
+persistent = 0
+
+[State 6510, 文字]
+type = Explod
+trigger1 = time = 0
+anim = 6510
+ID = 6510
+pos = 160,70
+postype = Left
+facing = 1
+scale = 0.5,0.5
+bindtime = -1
+sprpriority = 20
+ownpal = 1
+ontop = 1
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 0
+
+[State 6510, VarSet]
+type = VarSet
+trigger1 = time = 0
+fvar(0) = .5
+
+[State 6510, VarAdd]
+type = VarAdd
+trigger1 = time > 40
+fvar(0) = .2
+
+[State 6510, VarSet]
+type = VarSet
+trigger1 = time = 0
+fvar(1) = .5
+
+[State 6510, VarAdd]
+type = VarAdd
+trigger1 = time > 40
+fvar(1) = .1
+
+[State 6510, ModifyExplod]
+type = ModifyExplod
+trigger1 = NumExplod(6510)
+ID = 6510
+scale = fvar(0),fvar(1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 1]
+type = DestroySelf
+trigger1 = NumExplod(6510) = 0
+
+;-----------------------------------------------------------------------------
+; スタン表示
+;-----------------------------------------------------------------------------
+[Statedef 6530]
+type    = S
+movetype= I
+physics = S
+anim = 9999
+velset = 0,0
+poweradd = 0
+ctrl = 0
+sprpriority = -5
+
+[State 6530, 文字]
+type = Explod
+trigger1 = time = 0
+anim = 6530
+ID = 6530
+pos = 160,70
+postype = Left
+facing = 1
+scale = 0.5,0.5
+bindtime = -1
+sprpriority = 20
+ownpal = 1
+ontop = 1
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 0
+
+[State 6530, ]
+type = varset
+trigger1 = time = 0
+fvar(0) = .5
+
+[State 6530, ]
+type = varadd
+trigger1 = time > 40
+fvar(0) = .2
+
+[State 6530, ]
+type = varset
+trigger1 = time = 0
+fvar(1) = .5
+
+[State 6530, ]
+type = varadd
+trigger1 = time > 40
+fvar(1) = .1
+
+[State 6530, ]
+type = ModifyExplod
+trigger1 = NumExplod(6530)
+ID = 6530
+scale = fvar(0),fvar(1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State 1]
+type = DestroySelf
+trigger1 = NumExplod(6530) = 0
+
+;-----------------------------------------------------------------------------
+; スーパーキャンセル・ドリームキャンセル
+;-----------------------------------------------------------------------------
+;SCエフェクト
+[Statedef 7100]
+type    = S
+movetype= I
+physics = S
+anim = 9999
+velset = 0,0
+poweradd = 0
+ctrl = 0
+sprpriority = -2
+
+;文字
+[State 1]
+type = Explod
+trigger1 = time = 0
+anim = 7100
+pos = 73,81;57
+postype = Left
+facing = 1
+vfacing = 1
+removetime = 60
+scale = 0.5, 0.5
+bindtime = 60
+sprpriority = 50
+ownpal = 1
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 1
+
+;白帯
+[State 1]
+type = Explod
+trigger1 = time = 0
+anim = 7101
+pos = 0,78;54
+postype = Left
+facing = 1
+vfacing = 1
+scale = 1.5,1.09
+sprpriority = 51
+ownpal = 1
+bindtime = 60
+removetime = 53
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 1
+
+;黒幕
+[State 1]
+type = Explod
+trigger1 = time = 0
+anim = 7102
+pos = 0,74;50
+postype = Left
+facing = 1
+vfacing = 1
+scale = 1.5,1.08
+sprpriority = 49
+ownpal = 1
+bindtime = 60
+removetime = 53
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 1
+
+[State 1]
+type = DestroySelf
+trigger1 = time = 60
+
+;---------------------------------------------------------------------------
+;DCエフェクト
+[Statedef 7110]
+type    = S
+movetype= I
+physics = S
+anim = 9999
+velset = 0,0
+poweradd = 0
+ctrl = 0
+sprpriority = -2
+
+;文字
+[State 1]
+type = Explod
+trigger1 = time = 0
+anim = 7110
+pos = -3,81;45
+postype = Left
+facing = 1
+vfacing = 1
+removetime = 60
+scale = 0.5, 0.5
+bindtime = 60
+sprpriority = 50
+ownpal = 1
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 1
+
+;白帯
+[State 1]
+type = Explod
+trigger1 = time = 0
+anim = 7111
+pos = -2,78;41
+postype = Left
+facing = 1
+vfacing = 1
+scale = 1.5,1.08
+sprpriority = 51
+ownpal = 1
+bindtime = 60
+removetime = 53
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 1
+
+;黒幕
+[State 1]
+type = Explod
+trigger1 = time = 0
+anim = 7112
+pos = -2,74;37
+postype = Left
+facing = 1
+vfacing = 1
+scale = 1.5,2.3
+sprpriority = 49
+ownpal = 1
+bindtime = 60
+removetime = 53
+removeongethit = 0
+supermovetime = 60
+pausemovetime = 60
+ignorehitpause = 1
+persistent = 1
+
+[State 1]
+type = DestroySelf
+trigger1 = time = 60
+
+;-----------------------------------------------------------------------------
+; パワー＆スキルゲージ
+;-----------------------------------------------------------------------------
+[Statedef 7500]
+type = A
+movetype= I
+physics = N
+anim = 9999
+velset = 0,0
+ctrl = 0
+
+;全部ontop=1
+;sprpriority無効になるので最奥の画像から表示させ順番を制御
+
+
+;--------------P1--------------
+;ゲージ枠影
+[State 7500,2]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7510)=0
+anim = 7510
+id = 7510
+postype = left;  ---X,Y---
+pos = 99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .55,.6
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキル枠影
+[State 7500,1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = Numexplod(7503)=0
+anim = 7503
+id = 7503
+postype = left;                           ---X,Y---
+pos = 2+(root,Teammode=simul)*-20,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;--------------P2--------------
+;ゲージ枠影
+[State 7500,2]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7510)=0
+anim = 7510
+id = 7510
+postype = right;       ---X,Y---
+pos = -99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .55,.6
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキル枠影
+[State 7500,1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = Numexplod(7503)=0
+anim = 7503
+id = 7503
+postype = right;                                ---X,Y---
+pos = -2+(root,Teammode=simul)*20,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;-------------------ゲージ・数値 P1---------------
+;LV0数値
+[State 7500,2]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7520)=0
+anim = 7520
+id = 7520
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV1数値
+[State 7500,3]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7521)=0
+anim = 7521
+id = 7521
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV2数値
+[State 7500,4]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7522)=0
+anim = 7522
+id = 7522
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV3数値
+[State 7500,5]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7523)=0
+anim = 7523
+id = 7523
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV4数値
+[State 7500,5]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7524)=0
+anim = 7524
+id = 7524
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV5数値
+[State 7500,5]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7525)=0
+anim = 7525
+id = 7525
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;-------------------ゲージ・数値 P2---------------
+;LV0数値
+[State 7500,2]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7520)=0
+anim = 7520
+id = 7520
+postype = right;       ---X,Y---
+pos = -25,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV1数値
+[State 7500,3]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7521)=0
+anim = 7521
+id = 7521
+postype = right;       ---X,Y---
+pos = -25,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV2数値
+[State 7500,4]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7522)=0
+anim = 7522
+id = 7522
+postype = right;       ---X,Y---
+pos = -25,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV3数値
+[State 7500,5]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7523)=0
+anim = 7523
+id = 7523
+postype = right;       ---X,Y---
+pos = -25,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV4数値
+[State 7500,5]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7524)=0
+anim = 7524
+id = 7524
+postype = right;      ---X,Y---
+pos = -25,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV5数値
+[State 7500,5]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7525)=0
+anim = 7525
+id = 7525
+postype = right;      ---X,Y---
+pos = -25,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+
+;RemoveExplodで切り替えると画面振動でズレる
+;なので最初から出しっぱなし
+;LV0数値
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7520)
+ID = 7520
+scale = ifelse((root,Power=[0,999]),.5,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV1数値
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7521)
+ID = 7521
+scale = ifelse((root,Power=[1000,1999]),.5,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV2数値
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7522)
+ID = 7522
+scale = ifelse((root,Power=[2000,2999]),.5,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV3数値
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7523)
+ID = 7523
+scale = ifelse((root,Power=[3000,3999]),.5,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV4数値
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7524)
+ID = 7524
+scale = ifelse((root,Power=[4000,4999]),.5,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;LV5数値
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7525)
+ID = 7525
+scale = ifelse(root,Power>=5000,.5,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+
+;-------------------ゲージ・バー変動 P1---------------
+;ゲージバーLV1
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7511)=0
+anim = 7511
+id = 7511
+postype = left;  ---X,Y---
+pos = 99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV2
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7512)=0
+anim = 7512
+id = 7512
+postype = left;  ---X,Y---
+pos = 99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV3
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7513)=0
+anim = 7513
+id = 7513
+postype = left;  ---X,Y---
+pos = 99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV4
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7514)=0
+anim = 7514
+id = 7514
+postype = left;  ---X,Y---
+pos = 99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV5
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7515)=0
+anim = 7515
+id = 7515
+postype = left;  ---X,Y---
+pos = 99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;-------------------ゲージ・バー変動 P2---------------
+;ゲージバーLV1
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7511)=0
+anim = 7511
+id = 7511
+postype = right;       ---X,Y---
+pos = -99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV2
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7512)=0
+anim = 7512
+id = 7512
+postype = right;       ---X,Y---
+pos = -99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV3
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7513)=0
+anim = 7513
+id = 7513
+postype = right;       ---X,Y---
+pos = -99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV4
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7514)=0
+anim = 7514
+id = 7514
+postype = right;       ---X,Y---
+pos = -99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージバーLV5
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode = simul
+trigger1 = Numexplod(7515)=0
+anim = 7515
+id = 7515
+postype = right;       ---X,Y---
+pos = -99,229+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+
+;ゲージLV1
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7511)
+ID = 7511; power***～***の間はXsizeを変動、***以上でXsize=.52、それ以外はXsize=0で消す。
+scale = ifelse((root,Power=[0,1000]),(root,Power)/2000.0,ifelse(root,Power>=1000,.52,0)),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージLV2
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7512)
+ID = 7512;      power***～***の間はXsizeを変動、***以上でXsize=.52、それ以外はXsize=0で消す。
+scale = ifelse((root,Power=[1000,1999]),(root,Power-1000)/2000.0,ifelse(root,Power>=2000,.52,0)),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージLV3
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7513)
+ID = 7513;      power***～***の間はXsizeを変動、***以上でXsize=.52、それ以外はXsize=0で消す。
+scale = ifelse((root,Power=[2000,2999]),(root,Power-2000)/2000.0,ifelse(root,Power>=3000,.52,0)),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージLV4
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7514)
+ID = 7514;      power***～***の間はXsizeを変動、***以上でXsize=.52、それ以外はXsize=0で消す。
+scale = ifelse((root,Power=[3000,3999]),(root,Power-3000)/2000.0,ifelse(root,Power>=4000,.52,0)),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;ゲージLV5
+[State 3802]
+type = ModifyExplod
+trigger1 = NumExplod(7515)
+ID = 7515;      power***～***の間はXsizeを変動、***以上でXsize=.52、それ以外はXsize=0で消す。
+scale = ifelse((root,Power=[4000,4999]),(root,Power-4000)/2000.0,ifelse(root,Power>=5000,.52,0)),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;-------------------スキルP1------------------------------
+;スキルポイント点滅 黄①個目
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = Numexplod(7504)=0
+trigger1 = root,fvar(35)>=0
+anim = 7504
+id = 7504
+postype = left;                            ---X,Y---
+pos = 33+(root,Teammode=simul)*-20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.6
+;facing = ifelse(Teamside=2,-1,1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキルポイント点滅 青①個目
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = Numexplod(7505)=0
+trigger1 = root,fvar(35)>=0
+anim = 7505
+id = 7505
+postype = left;                            ---X,Y---
+pos = 33+(root,Teammode=simul)*-20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.6
+;facing = ifelse(Teamside=2,-1,1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキルポイント点滅 青②個目
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = Numexplod(75051)=0
+trigger1 = root,fvar(35)>=0
+anim = 7505
+id = 75051
+postype = left;                            ---X,Y---
+pos = 26+(root,Teammode=simul)*-20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.6
+;facing = ifelse(Teamside=2,-1,1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+
+;黄バー
+[State 7500]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = Numexplod(7506)=0
+trigger1 = root,fvar(35)>=0
+anim = 7506
+id = 7506
+postype = left;                            ---X,Y---
+pos = 78+(root,Teammode=simul)*-20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;青バー
+[State 7500]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = Numexplod(7507)=0
+trigger1 = root,fvar(35)>=0
+anim = 7507
+id = 7507
+postype = left;                            ---X,Y---
+pos = 78+(root,Teammode=simul)*-20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;バー点滅
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+trigger1 = NumExplod(7508)=0
+anim = 7508
+ID = 7508
+postype = left                             ---X,Y---
+pos = 78+(root,Teammode=simul)*-20,223+(root,var(37)*-10)
+ontop=1
+bindtime = -1
+removetime = -1
+scale = .52,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;------------スキルP2------------------------------
+;スキルポイント点滅 黄①個目
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = Numexplod(7504)=0
+trigger1 = root,fvar(35)>=0
+anim = 7504
+id = 7504
+postype = right;                                  ---X,Y---
+pos = -32+(root,Teammode=simul)*20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.6
+;facing = ifelse(Teamside=2,-1,1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキルポイント点滅 青①個目
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = Numexplod(7505)=0
+trigger1 = root,fvar(35)>=0
+anim = 7505
+id = 7505
+postype = right;                                ---X,Y---
+pos = -32+(root,Teammode=simul)*20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.6
+;facing = ifelse(Teamside=2,-1,1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキルポイント点滅 青②個目
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = Numexplod(75051)=0
+trigger1 = root,fvar(35)>=0
+anim = 7505
+id = 75051
+postype = right;                                ---X,Y---
+pos = -26+(root,Teammode=simul)*20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .6,.6
+;facing = ifelse(Teamside=2,-1,1)
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;黄バー
+[State 7500]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = Numexplod(7506)=0
+trigger1 = root,fvar(35)>=0
+anim = 7506
+id = 7506
+postype = right;                                ---X,Y---
+pos = -78+(root,Teammode=simul)*20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;青バー
+[State 7500]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = Numexplod(7507)=0
+trigger1 = root,fvar(35)>=0
+anim = 7507
+id = 7507
+postype = right;                                ---X,Y---
+pos = -78+(root,Teammode=simul)*20,223+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;バー点滅
+[State 7500,10]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+trigger1 = NumExplod(7508)=0
+anim = 7508
+ID = 7508
+postype = right;                                ---X,Y---
+pos = -78+(root,Teammode=simul)*20,223+(root,var(37)*-10)
+ontop=1
+bindtime = -1
+removetime = -1
+scale = .52,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+
+;スキルポイント点滅 黄>変更
+[State 7500]
+type = ModifyExplod
+trigger1 = NumExplod(7504)
+ID = 7504
+scale = ifelse((root,fvar(35)=[100,199]),.6,0),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキルポイント点滅 青>変更
+[State 7500]
+type = ModifyExplod
+trigger1 = NumExplod(7505)
+ID = 7505
+scale = ifelse(root,fvar(35)>=200,.6,0),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;スキルポイント点滅 青<変更
+[State 7500]
+type = ModifyExplod
+trigger1 = NumExplod(75051)
+ID = 75051
+scale = ifelse(root,fvar(35)>=200,.6,0),.6
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;黄バー変更
+[State 7500]
+type = ModifyExplod
+trigger1 = NumExplod(7506)
+ID = 7506
+scale = ifelse(root,fvar(35)<=100,root,fvar(35)/195.0,.52),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;青バー変更
+[State 7500]
+type = ModifyExplod
+trigger1 = NumExplod(7507)
+ID = 7507
+scale = ifelse(root,fvar(35)<100,0,(root,fvar(35)-100)/195.0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;バー点滅変更
+[State 7500]
+type = ModifyExplod
+trigger1 = NumExplod(7508)
+ID = 7508
+scale = ifelse(root,fvar(35)>=200,.55,0),.5
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;--------------------枠P1--------------------
+;枠（シングル／ターン(SPゲージ＆パワーゲージ
+[State 7500,1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = !Helper(40000),var(3) && !root,Teammode=simul
+trigger1 = Numexplod(7500)=0
+anim = ifelse(Teamside=1,7500,7501)
+id = 7500
+postype = left; ---X,Y---
+pos = 2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;枠（タッグ(SPゲージのみ
+[State 7500,1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 1
+triggerall = root,Teammode = simul || Helper(40000),var(3) && !root,Teammode=simul
+trigger1 = Numexplod(7502)=0
+anim = 7502
+id = 7502
+postype = left;                                 ---X,Y---
+pos = ifelse(root,Teammode=simul,-18,2),237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = 1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;--------------------枠P2--------------------
+;枠（シングル／ターン(SPゲージ＆パワーゲージ
+[State 7500,1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = !Helper(40000),var(3) && !root,Teammode=simul
+trigger1 = Numexplod(7500)=0
+anim = ifelse(Teamside=1,7500,7501)
+id = 7500
+postype = right;       ---X,Y---
+pos = -2,237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;枠（タッグ（SPゲージのみ
+[State 7500,1]
+type = Explod
+triggerall = root,var(36) = 0
+triggerall = Teamside = 2
+triggerall = root,Teammode = simul || Helper(40000),var(3) && !root,Teammode=simul
+trigger1 = Numexplod(7502)=0
+anim = 7502
+id = 7502
+postype = right;                                       ---X,Y---
+pos = ifelse(root,Teammode=simul,18,-2),237+(root,var(37)*-10)
+ontop=1
+ownpal = 1
+bindtime = -1
+removetime = -1
+scale = .5,.5
+facing = -1
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2,mode-off]
+type = RemoveExplod
+trigger1 = root,var(36) = 1
+
+;-----------------------------------------------------------------------------
+; KO勝利演出
+;-----------------------------------------------------------------------------
+;(HELPER)KO勝利演出(XI)・待機
+[Statedef 8100]
+type = A
+ctrl = 0
+anim = 9999
+velset = 0,0
+movetype = I
+physics = N
+sprpriority = 7
+
+[State 8100, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+flag2 = invisible
+
+[State 8100, bindtoroot]
+type = bindtoroot
+trigger1 = 1
+pos = 0,0
+
+[State 8100, ChangeState]
+type = ChangeState
+trigger1 = winko
+value = 8110
+
+;---------------------------------------------------------------------------
+;(HELPER)KO勝利演出(XI)
+[Statedef 8110]
+type = A
+ctrl = 0
+anim = 9999
+velset = 0,0
+movetype = I
+physics = N
+sprpriority = 7
+
+[State 8101, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = noshadow
+flag2 = invisible
+
+[State 8101, bindtoroot]
+type = bindtoroot
+trigger1 = 1
+pos = 0,0
+
+[State 8101, AssertSpecial]
+type = AssertSpecial
+trigger1 = matchover
+trigger1 = winko
+flag = nomusic
+
+[State 8101, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = s7,0
+
+[State 8101, EnvColor]
+type = EnvColor
+trigger1 = time = 0
+time = 2
+value = 255,255,255
+under = 0
+ignorehitpause = 1
+persistent = 0
+
+[State 8101, Pause]
+type = Pause
+trigger1 = time = 0
+time = 15
+movetime = 15
+
+[State 8101, EnvShake]
+type = EnvShake
+trigger1 = time = 0
+time = 15
+freq = 120
+ampl = -3
+phase = 90
+
+;---------------------------------------------------------------------------
+;コマンド認識用ヘルパー
+;---------------------------------------------------------------------------
+[statedef 99999]
+type     = S
+movetype = I
+physics  = N
+ctrl     = 0
+anim     = 9999
+
+[State 99999, 間違いで本体が来たら立ちへ移行]
+type = SelfState
+trigger1 = !ishelper
+value = 0
+
+[State 99999, AssertSpecial]
+type = AssertSpecial
+Trigger1 = 1
+flag = NoShadow
+flag2 = invisible
+
+[State 99999, NotHitBy]
+type = NotHitBy
+Trigger1 = 1
+value = SCA
+
+[State 99999, posset]
+type = posset
+trigger1 = 1
+x = root,pos X
+y = 9999
+ignorehitpause = 1
+
+[State 99999, turn]
+type = turn
+trigger1 = p2dist X < 0
+ignorehitpause = 1
+
+[State 99999, ctrl無効]
+type = ctrlset
+trigger1 = 1
+value = 0
+ignorehitpause = 1
+
+;-----------------------------------------------------------------------------
+;先行入力
+;-----------------------------------------------------------------------------
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "チェーンドライブ(リーダー)"
+var(40) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(40) > 0
+var(40) = -1
+
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "弱ヒートドライブ"
+var(30) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(30) > 0
+var(30) = -1
+
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "強ヒートドライブ"
+var(31) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(31) > 0
+var(31) = -1
+
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "弱ヘブンズドライブ"
+var(34) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(34) > 0
+var(34) = -1
+
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "強ヘブンズドライブ"
+var(35) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(35) > 0
+var(35) = -1
+
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "弱クロウバイツ"
+var(12) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(12) > 0
+var(12) = -1
+
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "強クロウバイツ"
+var(13) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(13) > 0
+var(13) = -1
+
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "弱ミニッツスパイク"
+var(14) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(14) > 0
+var(14) = -1
+
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "強ミニッツスパイク"
+var(15) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(15) > 0
+var(15) = -1
+
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "弱アイントリガー"
+var(10) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(10) > 0
+var(10) = -1
+
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "強アイントリガー"
+var(11) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(11) > 0
+var(11) = -1
+
+;------------------------------
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "弱ブラックアウト"
+var(16) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(16) > 0
+var(16) = -1
+
+[State 99999, VarSet]
+type  = VarSet
+trigger1 = command = "強ブラックアウト"
+var(17) = 12
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(17) > 0
+var(17) = -1
+
+;------------------------------
+[state 99999, ガードキャンセルふっとばし攻撃]
+type  = VarSet
+Trigger1 = command = "ふっとばし攻撃"
+trigger1 = root,stateno = 150 || root,stateno = 152
+var(7) = 9
+
+[state 99999, ふっとばし攻撃]
+type  = VarSet
+Trigger1 = command = "ふっとばし攻撃"
+trigger1 = root,stateno != 150 && root,stateno != 152
+var(7) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(7) > 0
+var(7) = -1
+
+;------------------------------
+[state 99999, ガードキャンセル緊急回避]
+type  = VarSet
+Trigger1 = command = "recovery"
+trigger1 = root,stateno = 150 || root,stateno = 152
+var(6) = 9
+
+[state 99999, 緊急回避]
+type  = VarSet
+Trigger1 = command = "recovery"
+trigger1 = root,stateno != 150 && root,stateno != 152
+var(6) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(6) > 0
+var(6) = -1
+
+;------------------------------
+[state 99999, バックステップ]
+type  = VarSet
+Trigger1 = command = "BB"
+var(5) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(5) > 0
+var(5) = -1
+
+;------------------------------
+[state 99999, ダッシュ]
+type  = VarSet
+Trigger1 = command = "FF"
+var(4) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(4) > 0
+var(4) = -1
+
+;------------------------------
+[state 99999, D]
+type  = VarSet
+Trigger1 = command = "b"
+var(3) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(3) > 0
+var(3) = -1
+
+;------------------------------
+[state 99999, C]
+type  = VarSet
+Trigger1 = command = "y"
+var(2) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(2) > 0
+var(2) = -1
+
+;------------------------------
+[state 99999, B]
+type  = VarSet
+Trigger1 = command = "a"
+var(1) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(1) > 0
+var(1) = -1
+
+;------------------------------
+[state 99999, A]
+type  = VarSet
+Trigger1 = command = "x"
+var(0) = 3
+
+[State 99999, 減算]
+type = VarAdd
+trigger1 = var(0) > 0
+var(0) = -1
+
+;この下、一行以上空ける事。

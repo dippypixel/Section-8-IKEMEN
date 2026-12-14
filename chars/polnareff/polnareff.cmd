@@ -1,10 +1,10 @@
 [Remap]
-x = x      ;‚wƒ{ƒ^ƒ“‚Ì“ü—Í”»’è‚ğÀÛ‚É‰Ÿ‚·ƒ{ƒ^ƒ“‚ÉŠ„‚è“–‚Ä‚éB
-y = y      ;‚xƒ{ƒ^ƒ“@@@@@@@@@V
-z = z      ;‚yƒ{ƒ^ƒ“@@@@@@@@@V
-a = a      ;‚`ƒ{ƒ^ƒ“@@@@@@@@@V
-b = b      ;‚aƒ{ƒ^ƒ“@@@@@@@@@V
-c = c      ;‚bƒ{ƒ^ƒ“@@@@@@@@@V
+x = a      ;‚wƒ{ƒ^ƒ“‚Ì“ü—Í”»’è‚ğÀÛ‚É‰Ÿ‚·ƒ{ƒ^ƒ“‚ÉŠ„‚è“–‚Ä‚éB
+y = b      ;‚xƒ{ƒ^ƒ“@@@@@@@@@V
+z = c      ;‚yƒ{ƒ^ƒ“@@@@@@@@@V
+a = x      ;‚`ƒ{ƒ^ƒ“@@@@@@@@@V
+b = y      ;‚aƒ{ƒ^ƒ“@@@@@@@@@V
+c = z      ;‚bƒ{ƒ^ƒ“@@@@@@@@@V
 s = s      ;ƒXƒ^[ƒgƒ{ƒ^ƒ“@@@@@@V
 ;-| AI‹N“®—pƒRƒ}ƒ“ƒh |-----------------------------------------------------------------
 [Command]
@@ -1662,7 +1662,7 @@ trigger1 = ctrl || ((stateno = 100 || stateno = 105) && animelemtime(2) >= 0) ||
 trigger1 = p2bodydist x > 165
 trigger1 = !inguarddist
 trigger1 = random < power/220+(p2life<45)*15
-;‚ ‚½‚ê‚Î‚¢‚¢‚È
+;‚ ‚½‚ê‚Î‚¢‚¢‚È
 trigger2 = ctrl || ((stateno = 100 || stateno = 105) && animelemtime(2) >= 0) || stateno = 40
 trigger2 = p2bodydist x > 130
 trigger2 = p2movetype = A && enemynear(var(48)),animtime < -20
@@ -1701,7 +1701,7 @@ trigger1 = ctrl
 trigger1 = p2bodydist x > 145
 trigger1 = !inguarddist
 trigger1 = random < power/150+(p2life<45)*15
-;‚ ‚½‚ê‚Î‚¢‚¢‚È
+;‚ ‚½‚ê‚Î‚¢‚¢‚È
 trigger2 = ctrl
 trigger2 = p2bodydist x > 150
 trigger2 = p2movetype = A && enemynear(var(48)),animtime < -20

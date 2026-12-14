@@ -1,0 +1,1861 @@
+;-----------------------------------------------------------------------------
+[Statedef -2];常時監視ステート(相手に行動を制御されても関係無く常に実行される)
+;-----------------------------------------------------------------------------
+;-----------------------------------------------------------------------------
+;---------------------------------------------------------------------------
+;斑鳩製キャラ用：規格判別信号(仮)
+;---------------------------------------------------------------------------
+[State -2, Explod]
+type = Explod
+trigger1 =!numexplod(78414)
+anim = 9999
+id = 78414
+name = "ikaruga_KOF4"
+sprpriority = 0
+postype = p1
+pos = 0,-9999
+bindtime = -1
+removetime = -1
+ownpal = 1
+
+;---------------------------------------------------------------------------
+; AI用デバッグ項目
+;---------------------------------------------------------------------------
+; AI swich -> ON(連続技デバッグ用)
+[State -2,AI]
+type = null;VarSet
+triggerall = !ishelper || isHelper(30000+id)
+triggerall = !var(59)
+triggerall = RoundState = 2
+trigger1 = stateno = 215 && movehit
+trigger2 = stateno = 400 && movehit
+trigger3 = stateno = 1100 && movehit
+var(59) = 1
+
+[State -2, AItest]
+type = null;PowerSet
+trigger1 = roundstate = 1
+value = 1000
+
+;---------------------------------------------------------------------------
+; いっしょにトレーニング
+;---------------------------------------------------------------------------
+[state -2, スキルゲージ補填]
+type = VarSet
+triggerall = numenemy = 1
+triggerall = stateno = 195 && time = 1
+trigger1 = p2name = "Training"
+trigger1 = enemy,authorname = "stupa"
+trigger2 = p2name = "TRM Man"
+trigger2 = enemy,authorname = "M3"
+fvar(35) = 201
+
+;-----------------------------------------------------------------------------
+; 対戦キャラの判別・チーム戦用イントロ
+;-----------------------------------------------------------------------------
+[State -2, リセット]
+type = VarSet
+triggerall = stateno = 5900
+trigger1 = 1
+var(5) = 0
+
+;---------------------------------------------------------------------------
+[State -2, 二人目のイントロ];特殊イントロ持ち
+type = ChangeState             ;二人目でもイントロを作る
+value = 190                    ;イントロへ
+;triggerall = RoundsExisted = 0 ;自分が初参戦時
+triggerall = TeamMode = Turns  ;ターンモード
+triggerall = stateno = 5900    ;5900番
+triggerall = roundno > 1       ;2ラウンド目以降
+trigger1 = p2name = "Kyo" || p4name = "Kyo"
+trigger2 = p2name = "Kyo Kusanagi" || p4name = "Kyo Kusanagi"
+trigger3 = p2name = "Kyo_Kusanagi" || p4name = "Kyo_Kusanagi"
+trigger4 = p2name = "kyoAkof" || p4name = "kyoAkof"
+trigger5 = p2name = "KyoXI" || p4name = "KyoXI"
+trigger6 = p2name = "Kyo_mi" || p4name = "Kyo_mi"
+trigger7 = p2name = "Kyo_EX" || p4name = "Kyo_EX"
+trigger8 = p2name = "EX-Kyo" || p4name = "EX-Kyo"
+trigger9 = p2name = "cvsKyo" || p4name = "cvsKyo"
+trigger10 = p2name = "Maxima" || p2name = "maxima_PRO"
+trigger11 = p2name = "whip" 
+trigger12 = p2name = "krizalid" 
+trigger13 = p2name = "Kula" || p2name = "Kula Diamond"
+
+[State -2, 二人目のイントロ]
+type = ChangeState             ;二人目でもイントロを作る
+value = 5903;5901              ;イントロへ
+triggerall = RoundsExisted = 0 ;自分が初参戦時
+triggerall = TeamMode = Turns  ;ターンモード
+triggerall = roundno > 1       ;2ラウンド目以降
+trigger1 = stateno = 5900      ;5900番
+
+;ここでtrigger用に自分の初期ライフを確認します
+[State -2, ライフ確認]
+type = VarSet
+triggerall = RoundState = [0,1] ;開始前の間
+trigger1 = RoundNo = 1          ;一試合目
+trigger2 = TeamMode = Turns     ;5900でイントロを作らないと ↓
+trigger2 = RoundsExisted = 0    ;これは使えません
+v = 22
+value = Life   ;Var(22)に自分のライフを保存
+
+[State -2, ライフ取得ミス対策]
+type = VarSet
+triggerall = Var(22) = [0,100] ;ライフが100以下と認識されたら
+triggerall = Time = 1
+trigger1 = RoundNo = 1
+trigger2 = RoundsExisted = 0
+v = 22
+value = const(data.life) ;自分のデータに書かれたLifeにする
+
+;-----------------------------------------------------------------------------
+; 設定用ヘルパー
+;-----------------------------------------------------------------------------
+[state -2, Helper]
+type = Helper
+trigger1 = numhelper(40000) = 0
+name = "Config"
+id = 40000
+pos =  0,-9999
+postype = left
+stateno = 40000
+helpertype = normal
+sprpriority = 1
+keyctrl = 0
+
+;---------------------------------------------------------------------------
+; コマンド認識用ヘルパー
+;---------------------------------------------------------------------------
+[state -3, コマンド認識用ヘルパー]
+type = Helper
+trigger1 =!numhelper(99999)
+trigger1 =!ishelper
+trigger1 = alive
+helpertype = normal
+name = "commandhelper"
+stateno = 99999
+ID = 99999
+postype = p1
+pos = 0,9999
+keyctrl = 1
+pausemovetime = 2147483647
+supermovetime = 2147483647
+
+;---------------------------------------------------------------------------
+;パワー＆スキルゲージ
+;---------------------------------------------------------------------------
+[State -2,skill-helper]
+type = Helper
+trigger1 = Numhelper(7500) = 0
+Name = "skill"
+id = 7500
+pos = 0,100
+postype = left
+stateno = 7500
+helpertype = normal
+ownpal = 1
+keyctrl = 0
+persistent = 0
+
+;スキルゲージ増加
+[State -2,fv35]
+type = varadd
+triggerall = roundstate = 2 && alive
+trigger1 = fvar(35) < 201
+fvar(35) = ifelse(fvar(35)>=100,.05,.1)
+ignorehitpause = 1
+
+;チーム戦で出てくる時にゲージが増える
+[State -2,fv35]
+type = VarSet
+trigger1 = roundstate = [0,1]
+Trigger1 = RoundNo > 1
+Trigger1 = TeamMode = Turns
+trigger1 = roundsexisted = 0
+fvar(35) = 100
+
+;スキル値固定
+[State -2,v42-2001]
+type = VarSet
+triggerall = alive
+trigger1 = fvar(35) > 201
+fvar(35) = 201
+ignorehitpause = 1
+
+;タッグ時に自分がP1
+[State -2,v43]
+type = VarSet
+triggerall = Numpartner > 0
+triggerall = ID < partner,ID
+trigger1 = partner,AuthorName = "ikaruga"
+trigger1 = partner,numexplod(78411) || partner,numexplod(78414)
+trigger2 = partner,AuthorName = "ahuron"
+trigger3 = partner,AuthorName = "jin"
+var(37) = 1
+
+;-----------------------------------------------------------------------------
+;カウンターヒット判定
+;-----------------------------------------------------------------------------
+[State -2, Counter]
+type = VarSet
+trigger1 = P2MoveType = A
+var(6) = 1
+
+[State -2, Counter Time Add]
+type = VarAdd
+trigger1 = P2MoveType != A
+trigger1 = var(6) >= 1
+var(6) = 1
+
+[State -2, Counter Time Reset]
+type = VarSet
+trigger1 = var(6) > 3
+var(6) = 0
+ignorehitpause = 1
+
+[State -2, カウンターヒット呼出]
+type = Helper
+triggerall = RoundState = 2
+triggerall = Numhelper(6500) = 0
+triggerall = var(6) >= 1
+triggerall = p2movetype = H
+trigger1 = MoveHit = 1
+trigger2 = ProjHit = 1
+name="counter"
+id = 6500
+pos = 0,0
+postype = left
+stateno = 6500
+helpertype = normal
+ownpal = 1
+keyctrl = 0
+size.xscale = 1
+size.yscale = 1
+persistent = 0
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;-----------------------------------------------------------------------------
+; コンボ補正
+;-----------------------------------------------------------------------------
+[State -2, リセット]
+type = VarSet
+trigger1 = 1
+fvar(0) = 1.0
+
+[State -2, コンボ補正]
+type = VarSet
+trigger1 = p2movetype = H
+trigger1 = fvar(1) >= 2
+fvar(0) = ((100.0-(25.0+(fvar(1)/2.0)*5.0))/100.0)
+
+[State -2, 補正限界値]
+type = VarSet
+trigger1 = fvar(0) <= 0.2
+fvar(0) = 0.2
+
+[State -2, 連続ヒット数記憶]
+type = varadd
+triggerall = p2movetype = H
+triggerall = (stateno != [800,899])
+trigger1 = MoveHit = 1
+trigger2 = ProjHit = 1
+fvar(1) = 1
+
+[State -2, ヒット数リセット]
+type = VarSet
+trigger1 = enemy,ctrl || p2movetype != H
+trigger2 = roundstate != 2
+fvar(1) = 0
+
+;--------------------
+[State -2, ネバリ補正 - 通常時]
+type = VarSet
+trigger1 = 1
+fvar(2) = 1
+
+[State -2, ネバリ補正 - 第一段階]
+type = varset
+triggerall = helper(40000),var(2) = 0
+Trigger1 = (1000*enemy,Life/enemy,LifeMax) <= 400
+Trigger1 = (1000*enemy,Life/enemy,LifeMax) > 150
+fvar(2) = 0.75
+
+[State -2, ネバリ補正 - 第二段階]
+type = varset
+triggerall = helper(40000),var(2) = 0
+Trigger1 = (1000*enemy,Life/enemy,LifeMax) <= 150
+fvar(2) = 0.5
+
+[State -2, 常時攻撃力制限]
+type = varset
+triggerall = helper(40000),var(2) = 1
+Trigger1 = 1
+fvar(2) = 0.8
+
+;--------------------
+
+;--------------------
+[State -2, 補正値合計]
+type = VarSet
+trigger1 = 1
+fvar(5) = fvar(0)*fvar(2)
+
+[State -2, AttackMulSet]
+type = AttackMulSet
+trigger1 = 1
+value = fvar(5)
+
+;-----------------------------------------------------------------------------
+; ダメージ値及びパワー蓄積値の調整用
+;-----------------------------------------------------------------------------
+[State -2, ダメージ値]
+type = VarSet
+trigger1 = 1
+fvar(7) = 8.93;1000/112
+
+[State -2, パワー蓄積値]
+type = VarSet
+trigger1 = 1
+fvar(8) = 8.93;1000/112
+
+[State -2, DefenceMulSet]
+type = DefenceMulSet
+trigger1 = 1
+value = 1.0
+
+;-----------------------------------------------------------------------------
+; ガードクラッシュ
+;-----------------------------------------------------------------------------
+[State -2, 初期化]
+type = VarSet
+triggerall = fvar(10) < 0
+trigger1 = 1
+fvar(10) = 0
+
+[State -2, ガード弾き値回復]
+type = VarAdd
+triggerall = fvar(10) >= 1
+trigger1 = fvar(11) <= 0
+trigger1 = gametime % 20 = 0
+fvar(10) = -300
+
+[State -2, ガード弾き値・リセット]
+type = VarSet
+triggerall = fvar(10) != 0
+trigger1 = roundstate != 2
+trigger2 = enemy,stateno = 5700
+fvar(10) = 0
+
+[State -2, 初期化]
+type = VarSet
+triggerall = fvar(11) < 0
+trigger1 = 1
+fvar(11) = 0
+
+[State -2, ガード弾き値回復不能時間]
+type = VarAdd
+triggerall = fvar(11) >= 1
+trigger1 = p2stateno != [150,155]
+fvar(11) = -1
+
+[State -2, ガード弾き値回復不能時間]
+type = VarSet
+triggerall = fvar(11) != 180
+triggerall = roundstate = 2
+trigger1 = MoveGuarded = 1
+trigger2 = ProjGuarded = 1
+fvar(11) = 180
+
+[State -2, ガード弾き値回復不能時間・リセット]
+type = VarSet
+triggerall = fvar(11) != 0
+trigger1 = roundstate != 2
+fvar(11) = -1
+
+[State -2, ガードクラッシュ]
+type = TargetState
+triggerall = numtarget
+triggerall = target,alive
+triggerall = fvar(10) >= 11200
+triggerall = target,statetype = S || target,statetype = C
+triggerall = target,movetype = H && target,stateno = [120,159]
+trigger1 = MoveGuarded = 1
+trigger2 = ProjGuarded = 1
+value = 5700
+
+[State -2, ガードクラッシュ音]
+type = playsnd
+trigger1 = numtarget
+trigger1 = target,statetype = S || target,statetype = C
+trigger1 = target,movetype = H && target,stateno = 5700
+trigger1 = target,anim = 5700 && target,time = 1
+value = s2,4
+
+[State -2, エフェクト表示]
+type = Explod
+triggerall = Numexplod(6015) = 0
+trigger1 = numtarget
+trigger1 = target,statetype = S || target,statetype = C
+trigger1 = target,movetype = H && target,stateno = 5700
+trigger1 = target,anim = 5700 && target,time = 1
+anim = 6015
+id = 6015
+sprpriority = 3
+postype = p2
+pos = 0,-50
+vel = 0,0
+bindtime = 1
+supermove = 0
+under = 0
+ownpal = 1
+
+[State -2, エフェクト表示]
+type = Helper
+triggerall = numhelper(6510) = 0
+trigger1 = numtarget
+trigger1 = target,statetype = S || target,statetype = C
+trigger1 = target,movetype = H && target,stateno = 5700
+trigger1 = target,anim = 5700 && target,time = 1
+name="crush"
+id = 6510
+pos = 0,0
+postype = back
+stateno = 6510
+helpertype = normal
+ownpal = 1
+keyctrl = 0
+size.xscale = 1
+size.yscale = 1
+persistent = 0
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+;------------------------------
+[State -2, 対ガード弾き補正値／100(通常)]
+type = VarSet
+trigger1 = 1
+fvar(12) = 100
+
+[State -2, 対気絶補正値／90]
+type = VarSet
+trigger1 = p2name = "Maxima"
+fvar(12) = 90
+
+[State -2, 対気絶補正値／91]
+type = VarSet
+trigger1 = p2name = "The Griffon" || p2name = "Tizoc"
+trigger2 = p2name = "Silver"
+fvar(12) = 91
+
+[State -2, 対ガード弾き補正値／92]
+type = VarSet
+trigger1 = p2name = "Ralf" || p2name = "Ralf Jones"
+trigger2 = p2name = "Clark" || p2name = "Clark Still"
+trigger3 = p2name = "Hayate" || p2name = "Syo Hayate"
+fvar(12) = 95
+
+[State -2, 対ガード弾き補正値／95]
+type = VarSet
+trigger1 = p2name = "Kasumi" || p2name = "Kasumi Todoh"
+trigger2 = p2name = "Gai" || p2name = "Gai Tendo"
+fvar(12) = 95
+
+[State -2, 対ガード弾き補正値／96]
+type = VarSet
+trigger1 = p2name = "Yuri" || p2name = "Yuri Sakazaki"
+trigger2 = p2name = "Ramon"
+fvar(12) = 96
+
+[State -2, 対ガード弾き補正値／97]
+type = VarSet
+trigger1 = p2name = "Athena" || p2name = "Athena Asamiya"
+trigger2 = p2name = "Malin"
+fvar(12) = 97
+
+[State -2, 対ガード弾き補正値／98]
+type = VarSet
+trigger1 = p2name = "Benimaru" || p2name = "Benimaru Nikaido"
+trigger2 = p2name = "Kim" || p2name = "Kim Kaphwan"
+trigger3 = p2name = "Kensou" || p2name = "Sie Kensou"
+trigger4 = p2name = "Vanessa"
+trigger5 = p2name = "Iori" || p2name = "Iori Yagami"
+fvar(12) = 98
+
+[State -2, 対ガード弾き補正値／99]
+type = VarSet
+trigger1 = p2name = "Oswald"
+trigger2 = p2name = "Terry" || p2name = "Terry Bogard"
+trigger3 = p2name = "Kim" || p2name = "Kim Kaphwan"
+trigger4 = p2name = "Ryo" || p2name = "Ryo Sakazaki"
+trigger5 = p2name = "King"
+trigger6 = p2name = "Whip"
+trigger7 = p2name = "Jazu"
+fvar(12) = 99
+
+;-----------------------------------------------------------------------------
+; 気絶
+;-----------------------------------------------------------------------------
+[State -2, 初期化]
+type = VarSet
+triggerall = fvar(13) < 0
+trigger1 = 1
+fvar(13) = 0
+
+[State -2, 気絶値回復]
+type = VarAdd
+triggerall = fvar(13) > 0
+trigger1 = fvar(14) <= 0
+trigger1 = time % 2 = 0
+;trigger1 = p2movetype != H
+fvar(13) = -100
+
+[State -2, 気絶値・リセット]
+type = VarSet
+triggerall = fvar(13) != 0
+trigger1 = roundstate != 2
+trigger2 = enemy,stateno = 5710
+fvar(13) = 0
+
+[State -2, 初期化]
+type = VarSet
+triggerall = fvar(14) < 0
+trigger1 = 1
+fvar(14) = 0
+
+[State -2, 気絶値回復不能時間]
+type = VarAdd
+triggerall = fvar(14) >= 1
+trigger1 = p2stateno != [150,155]
+fvar(14) = -1
+
+[State -2, 気絶値回復不能時間]
+type = VarSet
+triggerall = fvar(14) != 180
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+triggerall = fvar(1) <= 1
+trigger1 = MoveHit = 1
+trigger2 = ProjHit = 1
+fvar(14) = 180
+
+[State -2, 気絶値回復不能時間]
+type = VarSet
+triggerall = fvar(14) != 60
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = MoveGuarded = 1
+trigger2 = ProjGuarded = 1
+fvar(14) = 60
+
+[State -2, 気絶値回復不能時間・リセット]
+type = VarSet
+triggerall = fvar(14) != 0
+trigger1 = roundstate != 2
+fvar(14) = -1
+
+[State -2, 初期化]
+type = VarSet
+trigger1 = RoundState != 2
+fvar(15) = 0
+
+[State -2, 気絶]
+type = TargetState
+triggerall = numtarget
+triggerall = target,alive
+triggerall = fvar(13) >= ifelse(fvar(15),22400,11200)
+triggerall = target,movetype = H
+trigger1 = MoveHit = 1
+trigger1 = fvar(15) := 1
+trigger2 = ProjHit = 1
+trigger2 = fvar(15) := 1
+value = 5710
+
+[State -2, エフェクト表示]
+type = Helper
+triggerall = Numhelper(6530) = 0
+trigger1 = numtarget
+trigger1 = target,stateno = 5710 && target,time = 1
+name = "stun"
+id = 6530
+pos = 0,0
+postype = back
+stateno = 6530
+helpertype = normal
+ownpal = 1
+keyctrl = 0
+size.xscale = 1
+size.yscale = 1
+persistent = 0
+ignorehitpause = 1
+supermovetime = 999
+pausemovetime = 999
+
+[State -2, ピヨリ音]
+type = playsnd
+trigger1 = p2statetype = S || p2statetype = C
+trigger1 = p2movetype = I && p2stateno = 5715
+trigger1 = enemy,anim = 5300 && enemy,time = 1
+value = s8,2
+
+[State -2, スロー処理]
+type = Helper
+triggerall =!numhelper(4900)
+trigger1 = numtarget
+trigger1 = target,stateno = 5710 && enemy,time = 1
+name = "Slow"
+stateno = 4900
+ID = 4900
+helpertype = normal
+pos = 0,0
+postype = p1
+keyctrl = 0
+ownpal = 1
+
+;------------------------------
+[State -2, 対気絶補正値／100(通常)]
+type = VarSet
+trigger1 = 1
+fvar(16) = 100
+
+[State -2, 対気絶補正値／95]
+type = VarSet
+trigger1 = p2name = "Gai" || p2name = "Gai Tendo"
+fvar(16) = 95
+
+[State -2, 対気絶補正値／96]
+type = VarSet
+trigger1 = p2name = "The Griffon" || p2name = "Tizoc"
+trigger2 = p2name = "Silver"
+fvar(16) = 96
+
+[State -2, 対気絶補正値／97]
+type = VarSet
+trigger1 = p2name = "Kensou" || p2name = "Sie Kensou"
+trigger2 = p2name = "Momoko"
+trigger3 = p2name = "Kasumi" || p2name = "Kasumi Todoh"
+trigger4 = p2name = "Maxima"
+fvar(16) = 97
+
+[State -2, 対気絶補正値／98]
+type = VarSet
+trigger1 = p2name = "Elisabeth" || p2name = "Elisabeth Branctorche"
+trigger2 = p2name = "Jenet" || p2name = "B.Jenet"
+trigger3 = p2name = "Ralf" || p2name = "Ralf Jones"
+trigger4 = p2name = "Eiji" || p2name = "Eiji Kisaragi"
+fvar(16) = 98
+
+[State -2, 対気絶補正値／99]
+type = VarSet
+trigger1 = p2name = "Ramon"
+fvar(16) = 99
+
+[State -2, 対気絶補正値／102]
+type = VarSet
+trigger1 = p2name = "Oswald"
+trigger2 = p2name = "Duolon"
+trigger3 = p2name = "King"
+trigger4 = p2name = "Whip"
+trigger5 = p2name = "Vanessa"
+trigger6 = p2name = "Blue Mary"
+fvar(16) = 102
+
+[State -2, 対気絶補正値／103]
+type = VarSet
+trigger1 = p2name = "Duck King"
+trigger2 = p2name = "Ryo" || p2name = "Ryo Sakazaki"
+trigger3 = p2name = "Yuri" || p2name = "Yuri Sakazaki"
+trigger4 = p2name = "Clark" || p2name = "Clark Still"
+trigger5 = p2name = "Athena" || p2name = "Athena Asamiya"
+trigger6 = p2name = "Malin"
+fvar(16) = 103
+
+[State -2, 対気絶補正値／105]
+type = VarSet
+trigger1 = p2name = "Benimaru" || p2name = "Benimaru Nikaido"
+fvar(16) = 105
+
+[State -2, 対気絶補正値／125]
+type = VarSet
+trigger1 = p2name = "Adel" || p2name = "Adelheid" || p2name = "Adelheid Bernstein"
+fvar(16) = 125
+
+[State -2, 対気絶補正値／130]
+type = VarSet
+trigger1 = p2name = "Hayate" || p2name = "Syo Hayate"
+trigger2 = p2name = "Jazu"
+fvar(16) = 130
+
+;------------------------------
+;[State -2, 気絶短縮]
+;type = VarAdd
+;triggerall = p2stateno = 5715
+;triggerall = enemy,command = "a" || enemy,command = "b" || enemy,command = "c" || enemy,command = "x" || enemy,command = "y" || enemy,command = "z"
+;trigger1 = teammode = single || teammode = turns
+;trigger2 = enemy,teammode = single || enemy,teammode = turns
+;fvar(17) = 1
+
+;[State -2, 気絶短縮]
+;type = VarSet
+;trigger1 = p2stateno != 5715
+;fvar(17) = 0
+
+;----------------------------------------------------------------------------
+; 特定技ヒット後ジャグル増大判定
+;----------------------------------------------------------------------------
+[State -2, Combo]
+type = VarSet
+trigger1 = !numtarget
+trigger2 = enemynear,ctrl = 1
+trigger3 = P2MoveType != H
+trigger4 = P2StateType != A
+trigger5 = P2StateNo = 5120
+var(12) = 0
+ignorehitpause = 1
+
+[State -2, Combo];通常技
+type = VarSet
+triggerall = p2statetype = A
+triggerall = p2movetype = H
+triggerall = var(6) = 0
+trigger1 = (stateno = [200,699]) && movehit = 1
+trigger1 = stateno != 320
+trigger1 = stateno != 325
+trigger2 = (p2stateno = [291,293])
+trigger3 = stateno = 820
+trigger4 = ProjHitTime(1020) = 1
+trigger5 = ProjHitTime(1400) = 1
+var(12) = 1
+ignorehitpause = 1
+
+[State -2, Combo]
+type = VarSet
+triggerall = numtarget(1000)
+triggerall = target(1000),alive
+trigger1 = target(1000),statetype = A
+trigger1 = target(1000),movetype = H
+trigger1 = target(1000),Vel Y > 0
+var(12) = 1000
+
+[State -2, Combo]
+type = VarSet
+triggerall = numtarget(1100)
+triggerall = target(1100),alive
+trigger1 = target(1100),statetype = A
+trigger1 = target(1100),movetype = H
+trigger1 = var(6) = 0 && movehit = 1
+var(12) = 1100
+
+[State -2, Combo]
+type = VarSet
+triggerall = numtarget(5052)
+triggerall = target(5052),alive
+trigger1 = target(5052),statetype = A
+trigger1 = target(5052),movetype = H
+trigger1 = movehit = 1
+var(12) = 5052
+
+[State -2, Combo];特殊
+type = VarSet
+triggerall = numtarget
+triggerall = movehit = 1
+trigger1 = p2stateno = 5640
+var(12) = 5640
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+;特定技ヒット後ジャグル増大判定2
+
+[state -2,combo];リセット
+type = varset
+triggerall = var(13)
+trigger1 = !numtarget
+trigger2 = enemynear,ctrl = 1
+trigger3 = P2MoveType != H
+trigger4 = P2StateType != A
+trigger5 = P2StateNo = 5120
+trigger6 = var(12)
+var(13) = 0
+ignorehitpause = 0
+
+[state -2,combo];セカンドシェル
+type = varset
+triggerall = p2statetype = A
+triggerall = movehit = 1
+trigger1 = stateno = 1030
+var(13) = 1
+ignorehitpause = 0
+
+;-----------------------------------------------------------------------------
+; 投げハメ防止用
+;-----------------------------------------------------------------------------
+[State -2, VarSet]
+type = VarSet
+trigger1 = var(17) < 0
+trigger2 = p2statetype = A || p2statetype = L
+var(17) = 0
+ignorehitpause = 1
+
+[State -2, VarSet]
+type = VarSet
+trigger1 = MoveContact = 1
+trigger2 = ProjContact = 1
+var(17) = 6
+ignorehitpause = 1 
+
+[State -2, VarAdd]
+type = VarAdd
+trigger1 = var(17) >= 1
+trigger1 = p2movetype != H
+var(17) = -1
+ignorehitpause = 1 
+
+;---------------------------------------------------------------------------
+[State -2, Combo]
+type = VarSet
+trigger1 = 0;!numtarget
+trigger2 = enemynear,ctrl = 1
+trigger3 = P2MoveType != H
+trigger4 = P2StateType = A || P2StateType = L
+trigger5 = P2StateNo = 5120
+var(18) = 0
+
+[State -2, Null]
+type = Null
+trigger1 = statetype != A && movecontact = 1
+trigger1 = var(18) := 1
+trigger2 = statetype = A && movecontact = 1
+trigger2 = var(18) := 2
+trigger3 = ProjContact = 1
+trigger3 = var(18) := 2
+
+;-----------------------------------------------------------------------------
+;空中ガード関連
+;-----------------------------------------------------------------------------
+[State -2, AirGuard]
+type = AssertSpecial
+triggerall = Roundstate = 2
+trigger1 = Helper(40000),var(1) = 0
+flag = noairguard
+
+;-----------------------------------------------------------------------------
+;ヒットストップ中無敵
+;-----------------------------------------------------------------------------
+[State -2, 無敵]
+type = NotHitBy
+trigger1 = HitPauseTime
+trigger1 = !(MoveReversed)
+value = SCA
+ignorehitpause = 1
+
+;-----------------------------------------------------------------------------
+; 飛び道具の演出・変数の処理
+;-----------------------------------------------------------------------------
+[State -2, スロー処理]
+type = Helper
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjHit = 1
+name = "Slow"
+stateno = 4900
+ID = 4900
+helpertype = normal
+pos = 0,0
+postype = p1
+keyctrl = 0
+ownpal = 1
+
+[State -2, 燃え小エフェクト]
+type = Helper
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjHitTime(1000) = 1
+trigger2 = ProjHitTime(1020) = 1
+trigger3 = ProjHitTime(1400) = 1
+name = "hit"
+stateno = 6100
+ID = 6100
+helpertype = normal
+pos = 0,0
+postype = p2
+keyctrl = 0
+ownpal = 1
+
+[State -2, ガード弾き値削り]
+type = VarAdd
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjGuardedTime(1000) = 1
+fvar(10) = Ceil(6*fvar(12))
+
+[State -2, ガード弾き値削り]
+type = VarAdd
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjGuardedTime(1020) = 1
+fvar(10) = Ceil(3*fvar(12))
+
+[State -2, ガード弾き値削り]
+type = VarAdd
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjGuardedTime(1400) = 1
+fvar(10) = Ceil(4*fvar(12))
+
+[State -2, 気絶値削り]
+type = VarAdd
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjHitTime(1000) = 1
+fvar(13) = Ceil(ifelse(var(6),8,6)*fvar(16))
+
+[State -2, 気絶値削り]
+type = VarAdd
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjHitTime(1020) = 1
+fvar(13) = Ceil(ifelse(var(6),4,3)*fvar(16))
+
+[State -2, 気絶値削り]
+type = VarAdd
+triggerall = RoundState = 2
+triggerall = p2movetype = H
+trigger1 = ProjHitTime(1400) = 1
+fvar(13) = Ceil(ifelse(var(6),6,4)*fvar(16))
+
+;-----------------------------------------------------------------------------
+;イントロ・KO演出
+;-----------------------------------------------------------------------------
+;ラウンド開始時音楽消去
+[State -2, AssertSpecial]
+type = AssertSpecial
+triggerall = roundno = 1
+trigger1 = roundstate < 2
+flag = NoMusic
+
+;---------------------------------------------------------------------------
+[State -2, VarSet]
+type = VarSet
+trigger1 = 1
+var(36) = 0
+
+[State -2, VarSet]
+type = VarSet
+trigger1 = RoundState = [0,1]
+trigger2 = RoundState >= 3 && fvar(36) = 1
+trigger3 = numexplod(8000) = 1 || enemy,authorname = "ikaruga" && enemy,numexplod(8000) = 1
+var(36) = 1
+ignorehitpause = 1
+
+[State -2, VarSet]
+type = VarSet
+trigger1 = 1
+fvar(36) = 0
+
+[State -2, VarSet]
+type = VarSet
+triggerall =!winko
+triggerall = Alive = 0
+trigger1 = enemy,authorname = "ikaruga" && enemy,numexplod(78411)
+trigger1 = enemy,var(11) = 0
+trigger2 = enemy,authorname = "ikaruga" && enemy,numexplod(78412)
+trigger2 = enemy,var(27) = 1
+trigger3 = enemy,authorname = "ikaruga" && enemy,numexplod(78413)
+trigger4 = enemy,authorname = "ahuron"
+trigger4 = p2name != "DuoLon" && p2name != "Eiji Kisaragi"
+trigger5 = enemy,authorname = "or2=3"
+trigger5 = p2name = "IoriXIII" || p2name = "ViceXIII" || p2name = "H-SaikiXIII"
+fvar(36) = 1
+
+[State -2, ]
+type = AssertSpecial
+trigger1 = var(36) = 1
+flag = nobardisplay
+
+[State -2, KO演出ヘルパー]
+type = Helper
+trigger1 = roundstate >= 1
+trigger1 = numhelper(8100) = 0
+id = 8100
+name = "win"
+sprpriority = 1
+pos = 0,0
+postype = p1
+stateno = 8100
+helpertype = normal
+pausemovetime = 999999
+keyctrl = 0
+ownpal = 1
+
+;-----------------------------------------------------------------------------
+;各種エフェクト消去
+;-----------------------------------------------------------------------------
+[State -2, 残像]
+type = AfterImage
+trigger1 = Movetype = H
+time = 1
+
+[State -2, StopSnd]
+type = StopSnd
+trigger1 = Anim != 100
+channel = 6
+
+[State -2, StopSnd]
+type = StopSnd
+trigger1 = Movetype = H
+channel = 8
+ignorehitpause = 1
+
+[State 1001,]
+type = RemoveExplod
+trigger1 = (stateno != [1100,1199]) && (stateno != [3200,3299])
+trigger2 = stateno = 3200 && time = 0
+trigger3 = MoveType = H
+ID = 1100
+
+;---------------------------------------------------------------------------
+;p2state用
+;---------------------------------------------------------------------------
+[State 1000, 音を鳴らす]
+type = PlaySnd
+trigger1 = P2Movetype = H
+trigger1 = P2Stateno = 5621
+trigger1 = P2Statetype = A
+trigger1 = enemy, Pos Y >= 0
+trigger1 = enemy, Vel Y > 0
+value = s6,0
+
+[State 1000, 音を鳴らす]
+type = PlaySnd
+trigger1 = P2Movetype = H
+trigger1 = P2Stateno = 5621
+trigger1 = P2Statetype = A
+trigger1 = enemy, Pos Y >= 0
+trigger1 = enemy, Vel Y > 0
+value = s6,1
+
+[State -2, 13]
+type = PlaySnd
+triggerall = P2stateno = 5631
+trigger1 = Enemy, Pos Y >= 0 && Enemy, Time = 1
+value = s6,0
+
+;---------------------------------------------------------------------------
+;ダメージボイス
+;---------------------------------------------------------------------------
+[State -2,]
+type = StopSnd
+trigger1 = Movetype = H
+channel = 10
+ignorehitpause = 1
+
+[State -2, PlaySnd]
+type = PlaySnd
+triggerall = alive = 1
+triggerall = random <= 250
+triggerall = time = 1
+trigger1 = stateno = 5000
+trigger1 = anim = 5000 || anim = 5001 || anim = 5010 || anim = 5011
+trigger2 = stateno = 5010
+trigger2 = anim = 5020 || anim = 5021
+value = s11,1
+
+[State -2, PlaySnd]
+type = PlaySnd
+triggerall = alive = 1
+triggerall = random <= 250
+triggerall = time = 1
+trigger1 = stateno = 5000
+trigger1 = anim = 5002 || anim = 5003 || anim = 5012 || anim = 5013
+trigger2 = stateno = 5010
+trigger2 = anim = 5022 || anim = 5023
+value = s11,2
+
+[State -2,]
+type = PlaySnd
+triggerall = alive = 1
+triggerall = random <= 250
+triggerall = time = 1
+trigger1 = stateno = 5101
+value = s11,3
+
+;生存判定
+[State -2, ];崩れＫＯ用
+type = varset
+triggerall = var(19) = 0 && alive
+trigger1 = statetype != A
+var(19) = 1
+
+[State -2, ];崩れＫＯ用
+type = varset
+triggerall = var(19) != 0 && alive
+trigger1 = statetype = A
+var(19) = 0
+
+[State -2, KOボイス]
+type = PlaySnd
+trigger1 = !alive && life <= 0
+trigger1 = var(20) = 0
+trigger1 = stateno != 5950
+trigger1 = var(20) := 1
+value = s11,5
+
+[State -2, ]
+type = varset
+triggerall = var(20) = 1
+trigger1 = alive
+var(20) = 0
+
+;---------------------------------------------------------------------------
+;KOボイスを鳴らす(特殊)
+
+;ハンゾウ(アフロン氏製作)用
+[State -2, KOボイス]
+type = PlaySnd
+triggerall = p2name = "hanzo" && enemy,authorname = "ahuron"
+triggerall = movetype = H
+triggerall = life <= 1 && time = 1
+trigger1 = stateno = 2015 || stateno = 2251
+value = s11,5
+
+;-----------------------------------------------------------------------------
+;AI用重力加速度計測
+;-----------------------------------------------------------------------------
+[State -2, yaccel]
+type = varset
+trigger1 = fvar(20) != enemynear(var(58)),const(movement.yaccel)
+trigger1 = enemynear(var(58)),stateno != [5000,5210]
+trigger1 = enemynear(var(58)),Vel Y != 0
+FV = 20
+value = enemynear(var(58)),const(movement.yaccel)
+ignorehitpause = 1
+
+[State -2, yaccel]
+type = varset
+trigger1 = fvar(20) != enemynear(var(58)),GetHitVar(yaccel)
+trigger1 = enemynear(var(58)),stateno = [5000,5210]
+trigger1 = enemynear(var(58)),Vel Y != 0
+FV = 20
+value = enemynear(var(58)),GetHitVar(yaccel);(打撃当てた時のyaccel値)
+ignorehitpause = 1
+
+;敵が空中じゃない時
+[State -2, yaccel]
+type = varset
+trigger1 = fvar(20) != 0
+trigger1 = enemynear(var(58)),Vel Y = 0
+FV = 20
+value = 0;(打撃当てた時のyaccel値)
+ignorehitpause = 1
+
+;---------------------------------------------------------------------------
+;AI用p2name
+;---------------------------------------------------------------------------
+;特殊地上受け身なし
+[State -1, ]
+Type = VarSet
+triggerall = var(59)
+trigger1 = 1
+fvar(21) = 0
+
+;特殊地上受け身持ち1(高め)
+[State -1, ]
+Type = VarSet
+triggerall = var(59)
+trigger1 = enemynear(var(58)),authorname = "ahuron"
+trigger1 = enemynear(var(58)),name != "SHIN" || enemynear(var(58)),name != "REI" || enemynear(var(58)),name != "JAGI" || enemynear(var(58)),name != "THOUTHER"
+trigger1 = enemynear(var(58)),name != "Shinnosuke Kagami" || enemynear(var(58)),name != "Mukuro"
+trigger1 = enemynear(var(58)),name != "Misuzu"
+trigger2 = enemynear(var(58)),authorname = "jin"
+trigger3 = enemynear(var(58)),authorname = "Chin-ya"
+trigger4 = enemynear(var(58)),authorname = "kayui uma"
+trigger4 = enemynear(var(58)),name ="anna" || enemynear(var(58)),name ="henri" || enemynear(var(58)),name ="mora" || enemynear(var(58)),name ="saya" || enemynear(var(58)),name ="dragon"
+trigger5 = enemynear(var(58)),authorname = "aoba"
+trigger6 = enemynear(var(58)),authorname = "Mikita"
+fvar(21) = 1
+
+;特殊地上受け身持ち2
+[State -1, ]
+Type = VarSet
+triggerall = var(59)
+trigger1 = enemynear(var(58)),authorname = "ikaruga"
+trigger2 = enemynear(var(58)),authorname = "warusaki3"
+trigger3 = enemynear(var(58)),authorname = "Gonzo-"
+fvar(21) = 2
+
+;---------------------------------------------------------------------------
+[State -1, 行動制限解除]
+Type = VarSet
+triggerall = var(59)
+trigger1 = 1
+fvar(22) = 0
+
+[State -1, 行動制限(地上受身)]
+Type = VarSet
+triggerall = var(59)
+trigger1 = (enemynear(var(58)),stateno = [5200,5201])
+fvar(22) = 1
+
+[State -1, 行動制限(地上受身2)]
+Type = VarSet
+triggerall = var(59)
+trigger1 = enemynear(var(58)),stateno = 702 && enemy,authorname = "ahuron"
+trigger2 = enemynear(var(58)),stateno = 52000
+fvar(22) = 2
+
+[State -1, 行動制限(ブリーチDS勢)]
+Type = VarSet
+triggerall = var(59)
+trigger1 = enemy,authorname = "ikaruga" && enemy,numexplod(78431)
+trigger1 = p2stateno = 800 || p2stateno = 801 || p2stateno = 810 || p2stateno = 811
+fvar(22) = 3
+
+;-----------------------------------------------------------------------------
+;デバッグ支援記述集
+;-----------------------------------------------------------------------------
+; ※ この一連の記述は、キャラが完成したら消すか";"を付けて無効化しましょう。
+;　　僅かにでも処理が重くなることが理由です。（ちなみにNullではダメです）
+
+;デバッグモードに白い文字の表示を加える
+[State -2, デバッグ表示]
+type = DisplayToClipboard
+trigger1 = 1
+text = "STUN : FV13=%1.0f,FV14=%1.0f,FV15=%1.0f,FV16=%1.2f"
+params = fvar(13),fvar(14),fvar(15),fvar(16)
+ignorehitpause = 1
+
+;デバッグモードに白い文字の表示を加える
+;[State -2, デバッグ表示]
+;type = DisplayToClipboard
+;trigger1 = 1
+;text = "V1-C=%d,V3-J=%d,V4-D=%d,V5-B=%d,V20-A=%d"
+;params = var(1),var(3),var(4),var(5),var(20)
+;ignorehitpause = 1
+
+;表示を横に加える
+;[State -2, デバッグ表示その2]
+;type = AppendToClipboard
+;trigger1 = 1
+;text = " V22-L=%d,V21-R=%d,Pos X=%d,Y=%d"
+;params = var(22),var(21),ceil(Pos X),floor(Pos Y)
+;ignorehitpause = 1
+
+;表示を下に加える
+;[State -2, デバッグ表示その3]
+;type = AppendToClipboard
+;trigger1 = 1
+;text = "\nDist X=%d,Y=%d, Vel X=%d/10,Y=%d/10 : Power=%d"
+;params = floor(P2BodyDist X),ceil(P2BodyDist Y),ceil(Vel X*10),floor(Vel Y*10),Power
+;ignorehitpause = 1
+
+
+; ※ 関数説明：floor(1.5) = 1、ceil(1.5) = 2になります。 小数を含む場合によく使います。
+;　　小数を詳しく見たい場合は%dの代わりに%fを使います。 MUGENに限らず結構常識です。
+;　　Vel X*10に対し、表記はVel X=%d/10になっています。 10で割った数値が目安のVel Xです。
+;　　PosとDistはfloorとceilが逆になっています。
+
+;-----------------------------------------------------------------------------
+;特殊効果対応ステート
+;-----------------------------------------------------------------------------
+;【対応一覧】
+;○毒アルカナ:ドロウィン氏
+;○挑発(アル/奈都美/マミヤ):ゆーとはる氏
+;○呪い(観鈴):586氏
+;○略奪/獣を焦がす/獣を窮める(秋葉):⑨氏/HAL氏/chikuchikugonzalez氏
+;○パウダースノウ(AAレン):⑨氏
+;○じょうろ(AA翡翠):⑨氏
+;○ブラック・クロック(AAワラキアの夜):⑨氏
+;○現代医学の犠牲者です。(AA琥珀):⑨氏
+;○寿命(幽々子):奏貴氏
+;×鬼縛り(萃香):水影氏
+;○脱魂の儀(小町):水影氏
+;○毒煙幕(鈴仙):水影氏
+;○ミシャグジさま(諏訪子):水影氏
+;○毒煙幕(鈴仙):シロト氏
+;○イチコロ毒(ユダ)：SAIKEI氏
+;△ウィッシュプライヤー(永峰希美)：IF氏
+
+;-------------------------------------
+;毒効果（ドロウィンアルカナ)
+[state -2, 0]
+type = poweradd
+triggerall = enemy,authorname = "Drowin arcana"
+triggerall = enemy,fvar(20) > 0
+trigger1 = power > 0
+value = -1
+[state -2, 0]
+type = lifeadd
+triggerall = enemy,authorname = "Drowin arcana"
+triggerall = enemy,fvar(20) > 0
+trigger1 = gametime % 7 = 0
+value = -1
+kill = 0
+[State -2,0]
+type = Palfx
+triggerall = enemy,authorname = "Drowin arcana"
+trigger1 = enemy,fvar(20) > 0
+add = 100,0,110
+mul = 220,220,220
+time = 5
+ignorehitpause = 1
+;--------------------------------------
+
+;---------------------------------
+;アル･アジフ「挑発」対応ステート
+
+[State -2]
+Type = PowerAdd
+triggerall = numenemy
+triggerall = enemynear,name = "AL AZIF" &&  enemynear,authorname = "YU-TOHARU"
+trigger1 = enemynear,stateno = 195 && enemynear,statetime = 30 
+Value = -45
+
+[State -2]
+Type = PowerAdd
+triggerall = numenemy
+triggerall = enemynear,name = "AIHARA NATSUMI" &&  enemynear,authorname = "YU-TOHARU"
+trigger1 = enemynear,stateno = 197 && enemynear,statetime = 70 
+Value = -45
+
+[State -2]
+Type = PowerAdd
+triggerall = numenemy
+triggerall = enemynear,name = "MAMIYA" &&  enemynear,authorname = "YU-TOHARU"
+trigger1 = enemynear,stateno = 195 && enemynear,statetime = 30
+Value = 1000
+
+; START
+;----------------------------------------------------------------------
+; Curse Damage for Misuzu Kamio
+
+[State -2, LifeAdd]
+type = LifeAdd
+triggerall = (Enemy,TeamMode = Simul) = 0
+triggerall = (TeamMode = Simul) = 0
+triggerall = NumEnemy
+triggerall = Enemy,AuthorName = "586"
+triggerall = Enemy,Name = "Misuzu Kamio"
+triggerall = Enemy,fvar(11) > 0
+trigger1 = Enemy,var(13) = 1
+trigger1 = GameTime % 13 = 0
+trigger2 = Enemy,var(13) = 2
+trigger2 = GameTime % 11 = 0
+trigger3 = Enemy,var(13) = 3
+trigger3 = GameTime % 8 = 0
+trigger4 = Enemy,var(13) = 4
+trigger4 = GameTime % 6 = 0
+trigger5 = Enemy,var(13) = 5
+trigger5 = GameTime % 3 = 0
+value = -1
+kill = 0
+ignorehitpause = 1
+
+[State -2, PalFX]
+type = PalFX
+triggerall = (Enemy,TeamMode = Simul) = 0
+triggerall = (TeamMode = Simul) = 0
+triggerall = NumEnemy
+triggerall = Enemy,AuthorName = "586"
+triggerall = Enemy,Name = "Misuzu Kamio"
+trigger1 = Enemy,fvar(11) > 0
+add = -50,150,150
+time = 1
+ignorehitpause = 1
+
+;----------------------------------------------------------------------
+; END
+
+;---------------------------------------------------------------------------
+;獣を焦がす(黒秋葉)　相手ステータス変化
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "tukemon&HAL" && Enemy,Name = "Akiha"
+Trigger1 = Enemy,Var(56) = 1
+Value = -8
+Absolute = 1
+Kill = 0
+
+[State -2]
+Type = PowerAdd
+TriggerAll = Enemy,AuthorName = "tukemon&HAL" && Enemy,Name = "Akiha"
+Trigger1 = Enemy,Var(51)%10 = 2
+Trigger1 = Enemy,Var(56) = 1
+Value = -33
+
+;==============================================================================;
+; 獣を焦がす対応
+;
+; 常時監視ステート (-1、-2、-3のどれか) に以下の記述を追加しておくと、
+; ウチの秋葉が出した獣を焦がすの設置に反応して体力・パワーが減ります。
+;
+; ※1 ウチの秋葉はvar(39)に獣を焦がすの設置ヘルパーの「Player ID」を
+;     格納するようにしたので、そのIDを元にPlayerIDリダイレクトで場所を取得、
+;     その前後85以内にいるときに処理をするようにしてください
+; ※2 下の記述ではsize.xscaleによる横幅変更に対応しようとしています。
+; ※3 var(39)の内容は、
+;     var(39) = -1      : 設置されていない
+;     var(39) >= 0      : ヘルパーの Player ID
+; ※4 変化量を調整したい場合は
+;     ・GameTime % 2 のトリガーを弄る (何Fおきに処理するか)
+;     ・valueの値を変更する           (一度にどれだけ変化するか)
+;     をすればよいです。
+; ※5 とりあえず設置ヘルパーの上にいるときになんらかの処理が出来ればいいので、
+;     トリガーとかは適当に調整してください。
+;==============================================================================;
+[State -2:          Life]
+type       = LifeAdd
+triggerall = !IsHelper                  ; 本体限定
+triggerall = RoundState = 2 && Alive    ; 試合中 かつ 生きている
+triggerall = StateType != A             ; 地上にいる
+triggerall = GameTime % 3 = 0           ; 3Fおきに処理
+triggerall = NumEnemy                   ; 敵がいる
+trigger1   = Enemy(0),AuthorName = "chikuchikugonzalez" && Enemy(0),Name = "Tohno Akiha"        ; 1P (or 2P) が秋葉
+trigger1   = Enemy(0),var(39) >= 0                                                              ; IDが格納されている (格納されていない場合は -1)
+trigger1   = PlayerIDExist(Enemy(0),var(39))                                                    ; 格納IDのキャラクター or Helperが存在する
+trigger1   = Abs(PlayerID(Enemy(0),var(39)),Pos X - Pos X) < (85 * PlayerID(Enemy(0),var(39)),const(size.xscale))       ; 相手の前後85以内
+trigger2   = NumEnemy > 1                                                                       ; 相手がタッグ
+trigger2   = Enemy(1),AuthorName = "chikuchikugonzalez" && Enemy(1),Name = "Tohno Akiha"        ; 3P (or 4P) が秋葉
+trigger2   = Enemy(1),var(39) >= 0                                                              ; IDが格納されている
+trigger2   = PlayerIDExist(Enemy(1),var(39))                                                    ; 格納IDのキャラクター or Helperが存在する
+trigger2   = Abs(PlayerID(Enemy(1),var(39)),Pos X - Pos X) < (85 * PlayerID(Enemy(1),var(39)),const(size.xscale))       ; 相手の前後85以内
+value      = -1
+kill       = 0
+
+[State -2:          Power]
+type       = PowerAdd
+triggerall = !IsHelper
+triggerall = RoundState = 2 && Alive
+triggerall = StateType != A
+triggerall = GameTime % 2 = 0
+triggerall = NumEnemy
+trigger1   = Enemy(0),AuthorName = "chikuchikugonzalez" && Enemy(0),Name = "Tohno Akiha"
+trigger1   = Enemy(0),var(39) >= 0
+trigger1   = PlayerIDExist(Enemy(0),var(39))
+trigger1   = Abs(PlayerID(Enemy(0),var(39)),Pos X - Pos X) < (85 * PlayerID(Enemy(0),var(39)),const(size.xscale))
+trigger2   = NumEnemy > 1
+trigger2   = Enemy(1),AuthorName = "chikuchikugonzalez" && Enemy(1),Name = "Tohno Akiha"
+trigger2   = Enemy(1),var(39) >= 0
+trigger2   = PlayerIDExist(Enemy(1),var(39))
+trigger2   = Abs(PlayerID(Enemy(1),var(39)),Pos X - Pos X) < (85 * PlayerID(Enemy(1),var(39)),const(size.xscale))
+value      = Floor(-1 * (PowerMax * 0.001))
+
+;---------------------------------------------------------------------------
+;略奪/獣を焦がす/獣を窮める　相手用
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Akiha_Vermilion"
+Trigger1 = Enemy,Var(47) = 1
+Value = -8
+Kill = 0
+
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Akiha_Vermilion"
+Trigger1 = Enemy,Var(48) = 1 && Enemy,NumExplod(4005)
+Value = -8
+Kill = 0
+
+[State -2]
+Type = PowerAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Akiha_Vermilion"
+Trigger1 = Enemy,Var(47) = 1
+Value = -26
+
+;---------------------------------------------------------------------------
+;パウダースノウ　相手用
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Len"
+Trigger1 = Enemy,Var(47) = 1 || Enemy,Var(48) = 1
+Value = -Enemy,Var(47)*4-Enemy,Var(48)*4
+Kill = 0
+;---------------------------------------------------------------------------
+;じょうろ　相手用
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Hisui"
+Trigger1 = Enemy,Var(47) = 1
+Value = -10
+Kill = 0
+
+[State -2]
+Type = PowerAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Hisui"
+Trigger1 = Enemy,Var(47) = 1
+Value = -150
+;---------------------------------------------------------------------------
+;ブラック・クラック　相手用
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Warachia"
+Trigger1 = Enemy,Var(47) = 1
+Value = -10
+Kill = 0
+
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Warachia"
+Trigger1 = Enemy,Var(47) = 2 || Enemy,Var(47) = 4
+Value = -15
+Kill = 0
+
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Warachia"
+Trigger1 = Enemy,Var(47) = 3
+Value = -30
+Kill = 0
+
+[State -2]
+Type = PowerAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Warachia"
+Trigger1 = Enemy,Var(47) = 1
+Value = 6
+
+[State -2]
+Type = PowerAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Warachia"
+Trigger1 = Enemy,Var(47) = 2 || Enemy,Var(47) = 3 || Enemy,Var(47) = 4
+Value = 15
+;---------------------------------------------------------------------------
+;現代医学の犠牲者です。　相手用
+[State -2]
+Type = LifeAdd
+TriggerAll = Enemy,AuthorName = "⑨" && Enemy,Name = "Kohaku"
+Trigger1 = Enemy,Var(47) = 1
+Value = -5
+Kill = 0
+;---------------------------------------------------------------------------
+
+;====================================================================================================
+;■西行寺幽々子　霊符及び寿命相手ステート
+;====================================================================================================
+[State -2, LifeAdd]
+Type       = LifeAdd
+TriggerAll = NumEnemy           >= 1
+TriggerAll = Enemy,AuthorName    = "Souki" && Enemy,Name   = "Yuyuko Saigyouji"
+Trigger1   = Enemy,Var(3)        = 1       || Enemy,Var(3) = 2
+Trigger1   = GameTime%6          = 0
+Value      = IfElse(Enemy,Var(3) = 1, -2, -3)
+Kill       = 0
+
+
+;====================================================================================================
+;　伊吹萃香　鬼縛りの術 & 施餓鬼縛りの術 霊力消費処理
+;====================================================================================================
+;[State -2]
+;Type = VarAdd
+;Triggerall = (Enemynear,Name = "Suika Ibuki")*(Enemynear,AuthorName = "Mikage")
+;Trigger1 = Enemynear,fVar(23) > 0
+;Trigger2 = Enemynear,fVar(24) > 0
+;v(fv) = 霊力に割り当てているVar(fVar)
+;Value = 300fで霊力が0になる数値
+
+;[State 1000, 0]
+;type = Varset
+;Triggerall = (Enemy,Name = "Suika Ibuki")*(Enemy,AuthorName = "Mikage")
+;Trigger1 = Enemynear,fVar(23) > 0
+;Trigger2 = Enemynear,fVar(24) > 0
+;v(fv) = 霊力が回復するまでの待機時間に割り当てているVar(fVar)
+;Value = 固定する数値
+;====================================================================================================
+
+;
+;	シングル戦のみ対応
+;
+;_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+;_/_/_/                       ■脱魂の儀 制御                                _/_/_/
+;_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+;振り向き抑制
+[State pos moving]
+type = AssertSpecial
+Triggerall = (Enemynear,Name = "Komachi Onoduka")*(Enemynear,AuthorName = "mikage_th")*(TeamMode = single)
+trigger1 = (enemynear,stateno = 820)*(enemynear,anim = 823)*(enemynear,animelem = 6,13)
+trigger2 = (enemynear,stateno = 821)*(enemynear,anim = 823)*(enemynear,animelem = 6,43)
+flag = noautoturn
+
+;移動
+[State pos moving]
+type = Posadd
+Triggerall = (Enemynear,Name = "Komachi Onoduka")*(Enemynear,AuthorName = "mikage_th")*(TeamMode = single)
+trigger1 = (enemynear,stateno = 820)*(enemynear,anim = 823)*(enemynear,animelem = 6,13)
+trigger2 = (enemynear,stateno = 821)*(enemynear,anim = 823)*(enemynear,animelem = 6,43)
+x = -ceil(enemynear,fVar(36))*facing*enemynear,facing
+y = -ceil(enemynear,fVar(37))*(statetype!=L)
+
+;statetype!=A+statetype!=Lの場合強制落下stateへ
+[State pos moving]
+type = Changestate
+Triggerall = (Enemynear,Name = "Komachi Onoduka")*(Enemynear,AuthorName = "mikage_th")*(TeamMode = single)
+Triggerall = (statetype != A)*(pos y!=0)*(statetype!=L)
+trigger1 = (enemynear,stateno = 820)*(enemynear,anim = 823)*(enemynear,animelem = 6,13)
+trigger2 = (enemynear,stateno = 821)*(enemynear,anim = 823)*(enemynear,animelem = 6,43)
+value = 50
+
+;--------------------------------------------------------------
+
+;振り向き抑制
+[State pos moving]
+type = AssertSpecial
+Triggerall = (Enemynear,Name = "Komachi Onoduka")*(Enemynear,AuthorName = "mikage_th105")*(TeamMode = single)
+trigger1 = (enemynear,stateno = 820)*(enemynear,anim = 823)*(enemynear,animelem = 6,13)
+trigger2 = (enemynear,stateno = 821)*(enemynear,anim = 823)*(enemynear,animelem = 6,43)
+flag = noautoturn
+
+;移動
+[State pos moving]
+type = Posadd
+Triggerall = (Enemynear,Name = "Komachi Onoduka")*(Enemynear,AuthorName = "mikage_th105")*(TeamMode = single)
+trigger1 = (enemynear,stateno = 820)*(enemynear,anim = 823)*(enemynear,animelem = 6,13)
+trigger2 = (enemynear,stateno = 821)*(enemynear,anim = 823)*(enemynear,animelem = 6,43)
+x = -ceil(enemynear,fVar(24))*facing*enemynear,facing
+y = -ceil(enemynear,fVar(25))*(statetype!=L)
+
+;statetype!=A+statetype!=Lの場合強制落下stateへ
+[State pos moving]
+type = Changestate
+Triggerall = (Enemynear,Name = "Komachi Onoduka")*(Enemynear,AuthorName = "mikage_th105")*(TeamMode = single)
+Triggerall = (statetype != A)*(pos y!=0)*(statetype!=L)
+trigger1 = (enemynear,stateno = 820)*(enemynear,anim = 823)*(enemynear,animelem = 6,13)
+trigger2 = (enemynear,stateno = 821)*(enemynear,anim = 823)*(enemynear,animelem = 6,43)
+value = 50
+;_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+;_/_/_/                 ■毒煙幕「瓦斯織物の玉」 制御                        _/_/_/
+;_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+[State lifeadd]
+type = lifeadd
+Trigger1 = numEnemy = 1
+Trigger1 = Pos y > -240
+Trigger1 = (Enemy(0),Name = "Reisen Udongein Inaba")*(Enemy(0),AuthorName = "mikage_th105")*(Enemy(0),fvar(21))
+value = -floor(Enemy(0),fvar(21))*2
+ignorehitpause = 1
+absolute = 1
+kill = 0
+
+[State lifeadd]
+type = lifeadd
+Triggerall = numEnemy = 2
+Triggerall = Pos y > -240
+Trigger1 = (Enemy(0),Name = "Reisen Udongein Inaba")*(Enemy(0),AuthorName = "mikage_th105")*(Enemy(0),fvar(21))
+Trigger2 = (Enemy(1),Name = "Reisen Udongein Inaba")*(Enemy(1),AuthorName = "mikage_th105")*(Enemy(1),fvar(21))
+value = -floor(Enemy(0),fvar(21))*2-floor(Enemy(1),fvar(21))*2
+ignorehitpause = 1
+absolute = 1
+kill = 0
+
+;--------------------------------------------------------------
+
+[State lifeadd]
+type = lifeadd
+Trigger1 = numEnemy = 1
+Trigger1 = Pos y > -240
+Trigger1 = (Enemy(0),Name = "Reisen Udongein Inaba")*(Enemy(0),AuthorName = "mikage_th")*(Enemy(0),fvar(35))
+value = -floor(Enemy(0),fvar(35))*2
+ignorehitpause = 1
+absolute = 1
+kill = 0
+
+[State lifeadd]
+type = lifeadd
+Triggerall = numEnemy = 2
+Triggerall = Pos y > -240
+Trigger1 = (Enemy(0),Name = "Reisen Udongein Inaba")*(Enemy(0),AuthorName = "mikage_th")*(Enemy(0),fvar(35))
+Trigger2 = (Enemy(1),Name = "Reisen Udongein Inaba")*(Enemy(1),AuthorName = "mikage_th")*(Enemy(1),fvar(35))
+value = -floor(Enemy(0),fvar(35))*2-floor(Enemy(1),fvar(35))*2
+ignorehitpause = 1
+absolute = 1
+kill = 0
+
+;_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+;_/_/_/           ■土着神の祟り & ミシャグジさまの祟り 制御                 _/_/_/
+;_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/_/
+;土着神の祟り
+[State lifeadd]
+type = lifeadd
+Trigger1 = numEnemy
+Trigger1 = (Enemynear,Name = "Suwako Moriya")*(Enemynear,AuthorName = "mikage_th")*(TeamMode = single)
+Trigger1 = floor((Enemynear,Var(42)%100)*0.1) = [0,1]
+Trigger1 = (floor(Enemynear,fvar(38)))%1000 > 0
+Trigger1 = floor(Enemynear,fvar(38)*0.001) = 2
+value = floor(Enemynear,fvar(36)*(LifeMax/10000.000000))
+ignorehitpause = 1
+absolute = 1
+kill = 0
+
+[State ミシャグジさまの祟り]
+type = lifeadd
+Triggerall = numEnemy
+Triggerall = (Enemynear,Name = "Suwako Moriya")*(Enemynear,AuthorName = "mikage_th")*(TeamMode = single)
+trigger1 = floor(Enemynear,fvar(35)) = 1
+Trigger1 = movetype = H
+Trigger1 = stateno != [150,155]
+trigger2 = floor(Enemynear,fvar(35)) = 2
+Trigger2 = movetype = H
+Trigger2 = stateno = [150,155]
+value = floor(Enemynear,fvar(33))
+ignorehitpause = 1
+absolute = 1
+kill = 0
+
+;-----------毒弾幕(シロト氏)
+[state ]
+type=lifeadd
+triggerall=enemynear,authorname="Shiroto"
+triggerall=enemynear,Name="Reisen Udongein Inaba"
+trigger1=enemynear,var(40)!=0
+trigger1=pos Y=[-30,10]
+trigger1=gametime%3=0
+value=-enemynear,var(40)
+kill=0
+
+;-----------イチコロ毒（SAIKEI氏ユダ）
+[state ]
+type=lifeadd
+trigger1=enemy,name="JUDA"
+trigger1=enemy,authorname="SAIKEI"
+trigger1=enemy,fvar(23)>0
+trigger1=floor(enemy,fvar(23))%4=0
+trigger1=enemy,var(0)<=0
+trigger1=enemy,movetype!=h||enemy,movetype=h&&enemy,hitshakeover
+value=-1
+kill=0
+[state ]
+type=palfx
+triggerall=gametime%20=0
+trigger1=enemy,name="JUDA"
+trigger1=enemy,authorname="SAIKEI"
+trigger1=enemy,fvar(23)>0
+time=8
+add=255,0,0
+
+;---------------------------------
+;ウィッシュプライヤー(永峰希美)
+[State -2]
+Type = LifeAdd
+Trigger1 = numpartner = 1
+Trigger1 = partner,AuthorName = "IF" && partner,Name = "Nozomi Nagamine"
+Trigger1 = partner,Var(44) = 1
+Trigger1 = alive = 1
+	Trigger1 = 0;	← ここを1にすると発動。
+Value = ceil(lifemax*.9)
+
+
+;---------------------------------------------------------------------------------
+[Statedef -3];常時監視ステート(p2statenoなどで相手に行動を制御された時は実行しない)
+;---------------------------------------------------------------------------------
+
+;※※※※※※※※※※※※※※※※※※※※ハイジャンプ・東方萃夢想風味
+;理論は簡単
+;ハイジャンプコマンドを入れた「瞬間」、varスイッチを１にする。
+;でハイジャンプのコマンドは最後がU、つまりジャンプする。
+;そしてジャンプステート５０の時にvarスイッチが１以上ならveladdで加速します。
+;varスイッチを０にするトリガーは「ステート５０の２フレーム目」です。
+
+[State -3, コマンドを入れたらVarをON] 
+type = VarSet
+triggerall = !var(59)
+trigger1 = command = "jump"
+trigger1 = ctrl
+trigger1 = statetype = S
+trigger2 = prevstateno = 100
+trigger2 = command = "holdfwd"
+v = 3
+value = 1
+
+[State -3, コマンドを入れたらVarをON] 
+type = VarSet
+triggerall = var(59)
+trigger1 = stateno = 40 && p2bodydist x >= 60
+v = 3
+value = 1
+
+[State -3, AI]
+type = VarSet
+trigger1 = var(59)
+trigger1 = stateno = [34,37]
+trigger1 = AnimTime = 0
+var(3) = ifelse(sysvar(1)=0, 2, ifelse(sysvar(1)=1, 3, 4))
+
+[State -3, sysvarを引継ぐ]
+type = VarSet
+trigger1 = Var(3) = 1
+trigger1 = stateno = 40 ;ジャンプする前のステート
+trigger1 = AnimTime = 0 ;ジャンプ方向を決めるsysvarがリセットされる寸前
+var(3) = ifelse(sysvar(1)=0, 2, ifelse(sysvar(1)=1, 3, 4))
+
+[State -3, varをOFFにするステート]
+type = VarSet
+triggerall = Time = 2
+trigger1 = stateno = 50
+trigger2 = stateno != [40,59]
+v = 3
+value = 0
+
+[State -3, 前にボタンを押してたら前にも加速]
+type = VelAdd
+trigger1 = var(3) = 3
+trigger1 = stateno = 50 || stateno = 10050
+x = 1.8
+
+[State -3, 後ろなら後ろに加速]
+type = VelAdd
+trigger1 = var(3) = 4
+trigger1 = stateno = 50 || stateno = 10050
+x = -1.8
+
+[State -3, 垂直ジャンプにveladdを使って上に加速]
+type = VelAdd
+trigger1 = var(3) = 2
+trigger1 = stateno = 50 || stateno = 10050
+y = -1.8
+
+[State -3, 成功したときの残像]
+type = AfterImage
+trigger1 = var(3) >= 1
+trigger1 = stateno = 50
+time = 25
+trans = add1
+length = 4
+timeGap = 3
+frameGap = 1
+palBright = 0, 0, 0
+palContrast = 128, 128, 128
+palAdd = 0, 0, 0
+palMul = 1, 1, 1
+
+;---------------------------------------------------------------------------
+; 端でめくらないように
+
+[State -3, CornerPush]
+type = Width
+trigger1 = Enemy, BackEdgeDist < 10
+trigger2 = Enemy, FrontEdgeDist < 10
+edge = 10
+
+;---------------------------------------------------------------------------
+; 敵空中喰らい行動不能再現用奪取ステート
+
+[State -3, TargetState]
+type = TargetState
+triggerall = numtarget(200)
+triggerall = target(200),alive
+trigger1 = target(200),stateno = 5020
+trigger1 = target(200),statetype = A
+trigger1 = target(200),movetype = H
+value = 290
+
+;---------------------------------------------------------------------------
+; 崩れKO移行
+
+[State -3, 5950] 
+type = ChangeState
+triggerall = teammode = single || teammode = turns
+trigger1 = !alive
+trigger1 = var(19) = 1
+trigger1 = prevstateno = [120,159]
+trigger1 = Stateno = [5000,5999]
+value = 5950
+
+;※常時監視ステートは常に有効にしたいステートコントローラをどんどん追加していきます。
