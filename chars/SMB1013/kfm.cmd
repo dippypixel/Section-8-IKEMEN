@@ -145,6 +145,60 @@ command.time = 15
 ; maximum 30.
 command.buffer.time = 1
 
+;---------------------------------------------------------------------------
+;Artificial Intelligence
+;---------------------------------------------------------------------------
+
+[Command]
+name = "cpu00"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu01"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu02"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu03"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu04"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu05"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu06"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu07"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu08"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
+[Command]
+name = "cpu09"
+command = B+D+F+U,~U,~32222U,a+b+c+x+y+z+s
+time = -2
+
 
 ;-| Super Motions |--------------------------------------------------------
 ;The following two have the same name, but different motion.
@@ -299,6 +353,42 @@ name = "start"
 command = s
 time = 1
 
+;-| Hold Button |--------------------------------------------------------------
+[Command]
+name = "hold_x"
+command = /x
+time = 1
+
+[Command]
+name = "hold_y"
+command = /y
+time = 1
+
+[Command]
+name = "hold_z"
+command = /z
+time = 1
+
+[Command]
+name = "hold_a"
+command = /a
+time = 1
+
+[Command]
+name = "hold_b"
+command = /b
+time = 1
+
+[Command]
+name = "hold_c"
+command = /c
+time = 1
+
+[Command]
+name = "hold_s"
+command = /s
+time = 1
+
 ;-| Hold Dir |--------------------------------------------------------------
 [Command]
 name = "holdfwd";Required (do not remove)
@@ -369,6 +459,18 @@ time = 50
 ; Don't remove the following line. It's required by the CMD standard.
 [Statedef -1]
 
+;-|-AI-|--------------------------------------------------------------------
+[State -1,AI Alt]
+type = VarSet
+triggerall = roundno >= 1
+triggerall = roundstate >= 0
+trigger1=Command="cpu00"|| Command="cpu01"|| Command="cpu02"|| Command="cpu03"|| Command="cpu04"
+trigger2=Command="cpu05"|| Command="cpu06"|| Command="cpu07"|| Command="cpu08"|| Command="cpu09"
+trigger3 = TeamSide >= 2 && TeamMode =Single && IsHomeTeam = 1
+trigger4 = ailevel
+v = 59
+value = 1
+
 ;===========================================================================
 ;---------------------------------------------------------------------------
 ;Smash Kung Fu Upper (uses one super bar)
@@ -380,7 +482,7 @@ triggerall = power >= 1500
 triggerall = statetype != A
 trigger1 = ctrl
 trigger2 = hitdefattr = SC, NA, SA, HA
-trigger2 = stateno != [3000,3100)
+trigger2 = stateno = [200,2999)
 trigger2 = movecontact
 
 ;---------------------------------------------------------------------------
@@ -394,7 +496,7 @@ trigger1 = statetype = S
 trigger1 = ctrl
 trigger2 = statetype != A
 trigger2 = hitdefattr = SC, NA, SA, HA
-trigger2 = stateno != [3000,3100)
+trigger2 = stateno = [200,2999)
 trigger2 = movecontact
 
 ;===========================================================================
@@ -422,7 +524,7 @@ var(1) = 1
 [State -1, Pistol]
 type = ChangeState
 value = 1000
-triggerall = command = "QCF_x"
+triggerall = command = "QCF_x" && numexplod(1000) <= 0
 trigger1 = var(1) ;Use combo condition (above)
 trigger2 = (stateno = [200,299]) & movecontact
 
@@ -431,7 +533,7 @@ trigger2 = (stateno = [200,299]) & movecontact
 [State -1, Pistol]
 type = ChangeState
 value = 1010
-triggerall = command = "QCF_y"
+triggerall = command = "QCF_y" && numexplod(1000) <= 0
 trigger1 = var(1) ;Use combo condition (above)
 trigger2 = (stateno = [200,299]) & movecontact
 
@@ -440,7 +542,7 @@ trigger2 = (stateno = [200,299]) & movecontact
 [State -1, Pistol]
 type = ChangeState
 value = 1020
-triggerall = command = "QCF_z"
+triggerall = command = "QCF_z" && numexplod(1000) <= 0
 trigger1 = var(1) ;Use combo condition (above)
 trigger2 = (stateno = [200,299]) & movecontact
 
@@ -538,8 +640,8 @@ trigger4 = (stateno = 400) && movecontact
 trigger5 = (stateno = 430) && movecontact
 
 ;---------------------------------------------------------------------------
-;Stand Strong Punch
-[State -1, Stand Strong Punch]
+;Stand Medium Punch
+[State -1, Stand Medium Punch]
 type = ChangeState
 value = 210
 triggerall = command = "y"
@@ -580,8 +682,8 @@ trigger4 = (stateno = 430) && movecontact
 
 
 ;---------------------------------------------------------------------------
-;Standing Strong Kick
-[State -1, Standing Strong Kick]
+;Standing Medium Kick
+[State -1, Standing Medium Kick]
 type = ChangeState
 value = 240
 triggerall = command = "b"
@@ -633,7 +735,7 @@ trigger4 = (stateno = 400) && movecontact
 trigger5 = (stateno = 430) && movecontact
 
 ;---------------------------------------------------------------------------
-;Crouching Strong Punch
+;Crouching Medium Punch
 [State -1, Crouching Medium Punch]
 type = ChangeState
 value = 410
@@ -674,8 +776,8 @@ trigger3 = (stateno = 230) && movecontact
 trigger4 = (stateno = [400,429]) && movecontact
 
 ;---------------------------------------------------------------------------
-;Crouching Strong Kick
-[State -1, Crouching Strong Kick]
+;Crouching Medium Kick
+[State -1, Crouching Medium Kick]
 type = ChangeState
 value = 440
 triggerall = command = "b"
@@ -784,3 +886,48 @@ value = 60
 triggerall = var(59) <= 0
 triggerall = Command = "holdup"
 trigger1 = stateno = 420 && movehit
+
+;---------------------------------------------------------------------------
+
+;===========================================================================
+;---------------------------------------------------------------------------
+; A.I
+;---------------------------------------------------------------------------
+;===========================================================================
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (Ctrl) && (statetype = S)
+triggerall = (p2stateno != [120,155]) && (p2stateno != [5100,5150])
+trigger1 = (p2bodydist x <= 30) && (random > 900)
+trigger2 = (stateno = 200) && movecontact && prevstateno!= 200 & random <= 150
+value = ifelse(random <= 250,230,200)
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = P2BodyDist X < 35
+trigger1 = (stateno = 200) && movecontact
+value = ifelse(random <= 400,210,230)
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = P2BodyDist X < 35
+trigger1 = (stateno = 210) && movecontact
+value = ifelse(random <= 500,220,240)
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = P2BodyDist X < 35
+trigger1 = (stateno = 230) && movecontact
+value = 240
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = P2BodyDist X < 35
+trigger1 = (stateno = 240) && movecontact
+value = ifelse(random <= 200,450,250)
