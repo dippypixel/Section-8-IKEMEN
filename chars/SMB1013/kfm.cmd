@@ -902,21 +902,21 @@ triggerall = (Ctrl) && (statetype = S)
 triggerall = (p2stateno != [120,155]) && (p2stateno != [5100,5150])
 trigger1 = (p2bodydist x <= 30) && (random > 900)
 trigger2 = (stateno = 200) && movecontact && prevstateno!= 200 & random <= 150
-value = ifelse(random <= 250,230,200)
+value = ifelse(random <= 200,230,200)
 
 [State -1, Standing Chain Combo]
 type = ChangeState
 triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = P2BodyDist X < 35
 trigger1 = (stateno = 200) && movecontact
-value = ifelse(random <= 400,210,230)
+value = ifelse(random <= 501,210,230)
 
 [State -1, Standing Chain Combo]
 type = ChangeState
 triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = P2BodyDist X < 35
 trigger1 = (stateno = 210) && movecontact
-value = ifelse(random <= 500,220,240)
+value = ifelse(random <= 600,220,240)
 
 [State -1, Standing Chain Combo]
 type = ChangeState
@@ -930,4 +930,11 @@ type = ChangeState
 triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = P2BodyDist X < 35
 trigger1 = (stateno = 240) && movecontact
-value = ifelse(random <= 200,450,250)
+value = ifelse(random <= 400,ifelse(random <= 500,440,450),250)
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = P2BodyDist X < 35
+trigger1 = (stateno = 440) && movecontact
+value = 450

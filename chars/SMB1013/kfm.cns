@@ -495,7 +495,15 @@ type = S
 type = VarRandom
 trigger1 = time = 0
 v = 0
-range = 0,1
+range = 0,2
+
+[State 180, 1]
+type = ChangeState
+trigger1 = var(0) = 2
+trigger2 = (P2Name = "Hank J. Wimbleton" || P4Name = "Hank J. Wimbleton") || (P2Name = "Madness Combat - Hank J Wimbleton" || P4Name = "Madness Combat - Hank J Wimbleton")
+trigger3 = (P2Name = "The Protagonist" || P4Name = "The Protagonist" || Enemynear, Name = "The Protagonist") && Enemynear, Authorname = "Logic"
+trigger4 = (P2Name = "Hank" || P4Name = "Hank" || Enemynear, Name = "Hank") && Enemynear, Authorname = "MADRichard"
+value = 196
 
 [State 180, 1]
 type = ChangeState
@@ -508,7 +516,7 @@ trigger1 = var(0) = 1
 value = 192
 
 ;---------------------------------------------------------------------------
-; Introduction
+; Introduction - Dragged In
 [Statedef 191]
 type = S
 ctrl = 0
@@ -531,7 +539,7 @@ trigger1 = AnimTime = 0
 value = 0
 
 ;---------------------------------------------------------------------------
-; Introduction
+; Introduction 2 - Turn Around
 [Statedef 192]
 type = S
 ctrl = 0
@@ -552,6 +560,30 @@ flag = Intro
 type = ChangeState
 trigger1 = AnimTime = 0
 value = 0
+
+;---------------------------------------------------------------------------
+; Introduction - Dragged In
+[Statedef 196]
+type = S
+ctrl = 0
+anim = 196
+velset = 0,0
+
+[State 191, 1] ;Freeze animation until PreIntro is over
+type = ChangeAnim
+trigger1 = RoundState = 0
+value = 196
+
+[State 191, 2] ;Assert this until you want "round 1, fight" to begin
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 191, 3] ;Change to stand state when done
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
 
 ;---------------------------------------------------------------------------
 ; Taunt
@@ -693,7 +725,7 @@ physics = S
 juggle  = 4
 poweradd= 30
 ctrl = 0
-anim = ifelse(command = "holdfwd", 221, 220)
+anim = ifelse(ifelse(var(59) <= 0,command = "holdfwd",random <=600), 221, 220)
 sprpriority = ifelse(command = "holdfwd", 1, -1)
 
 [State 0, VelSet]
@@ -4005,7 +4037,40 @@ removetime = -2
 ;---------------------------------------------------------------------------
 ; Override common states (use same number to override) :
 ;---------------------------------------------------------------------------
+; Stand
+[Statedef 0]
+type = S
+physics = S
+sprpriority = 0
 
+[State 0, 1]
+type = ChangeAnim
+trigger1 = Anim != 0 && Anim != 5 && life > 333
+trigger2 = Anim = 5 && AnimTime = 0 ;Turn anim over
+value = 0
+
+[State 0, 2]
+type = ChangeAnim
+trigger1 = Anim != 1 && Anim != 5 && life <= 333
+trigger2 = Anim = 5 && AnimTime = 0 ;Turn anim over
+value = 1
+
+[State 0, 2]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 0, 3] ;Stop moving if low velocity or 4 ticks pass
+type = VelSet
+trigger1 = abs(vel x) < Const(movement.stand.friction.threshold)
+trigger2 = Time = 4
+x = 0
+
+[State 0, 4] ;Are you dead?
+type = ChangeState
+trigger1 = !alive
+value = 5050
+ctrl = 0
 ;---------------------------------------------------------------------------
 ; States that are always executed (use statedef -2)
 ;---------------------------------------------------------------------------
