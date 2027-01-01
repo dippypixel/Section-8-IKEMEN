@@ -278,6 +278,18 @@ name = "QCF_c"
 command = ~D, DF, F, c
 
 [Command]
+name = "QCB_a"
+command = ~D, DB, B, a
+
+[Command]
+name = "QCB_b"
+command = ~D, DB, B, b
+
+[Command]
+name = "QCB_c"
+command = ~D, DB, B, c
+
+[Command]
 name = "FF_ab"
 command = F, F, a+b
 
@@ -479,7 +491,7 @@ type = ChangeState
 value = 3100
 triggerall = command = "QCF_ab"
 triggerall = power >= 1500
-triggerall = statetype != A
+;triggerall = statetype != A
 trigger1 = ctrl
 trigger2 = hitdefattr = SC, NA, SA, HA
 trigger2 = stateno = [200,2999)
@@ -553,7 +565,7 @@ type = ChangeState
 value = 1050
 triggerall = command = "QCF_a"
 trigger1 = ctrl
-trigger2 = (stateno = [200,299]) & movecontact
+trigger2 = (stateno = [200,699]) & movecontact
 
 ;---------------------------------------------------------------------------
 ;Spin Jump
@@ -563,7 +575,7 @@ value = 1051
 triggerall = command = "QCF_b"
 trigger1 = ctrl
 trigger2 = stateno = 1050
-trigger3 = (stateno = [200,299]) & movecontact
+trigger3 = (stateno = [200,699]) & movecontact
 ;---------------------------------------------------------------------------
 ;Spin Jump
 [State -1, Spin Jump]
@@ -573,7 +585,16 @@ triggerall = command = "QCF_c"
 trigger1 = ctrl
 trigger2 = stateno = 1050
 trigger3 = stateno = 1051
-trigger4 = (stateno = [200,299]) & movecontact
+trigger4 = (stateno = [200,699]) & movecontact
+
+;---------------------------------------------------------------------------
+;Sit Homing Thing
+[State -1, Sit Homing Thing]
+type = ChangeState
+value = 1100
+triggerall = command = "QCB_a" || command = "QCB_b" || command = "QCB_c"
+trigger1 = ctrl
+trigger2 = (stateno = [200,2999]) & stateno != 1100 & movecontact
 
 ;===========================================================================
 ;---------------------------------------------------------------------------
@@ -938,3 +959,29 @@ triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = P2BodyDist X < 35
 trigger1 = (stateno = 440) && movecontact
 value = 450
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (Ctrl) && (statetype != A)
+triggerall = (p2stateno != [120,155]) && (p2stateno != [5100,5150]) & p2statetype != L & p2bodydist y > -20 
+triggerall = prevstateno!= 200 && prevstateno!= 230 && prevstateno!= 420 && prevstateno!= 1000 && stateno!= 1000
+trigger1 = (p2bodydist x >= 150) && (random < 50)
+trigger2 = prevstateno = 105 && (random < 300)
+trigger3 = (p2bodydist x >= 100) && (random < 200) && enemynear, life <= 57
+trigger4 = stateno = 0 && (random < 500) && (enemynear, p2bodydist x + (vel x*10) >= 50) && (p2bodydist x <= 175) && enemynear, movetype = A
+value = 1000
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (p2bodydist x <= 60)
+trigger1 = (stateno = 1050) && movecontact && time >= 40 && random < 500
+value = 1051
+
+[State -1, Standing Chain End 1 (Finish Combo)]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (p2bodydist x <= 70)
+trigger1 = (stateno = 1051) && movecontact && time >= 40 && random < 500
+value = 1052
