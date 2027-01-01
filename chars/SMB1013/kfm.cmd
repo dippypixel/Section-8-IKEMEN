@@ -912,7 +912,7 @@ trigger1 = stateno = 420 && movehit
 
 ;===========================================================================
 ;---------------------------------------------------------------------------
-; A.I
+; Messy Ahh A.I
 ;---------------------------------------------------------------------------
 ;===========================================================================
 
@@ -937,7 +937,7 @@ type = ChangeState
 triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = P2BodyDist X < 35
 trigger1 = (stateno = 210) && movecontact
-value = ifelse(random <= 600,220,240)
+value = ifelse(random <= 800,220,240)
 
 [State -1, Standing Chain Combo]
 type = ChangeState
@@ -975,6 +975,17 @@ value = 1000
 [State -1, Standing Chain Combo]
 type = ChangeState
 triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = p2stateno != 7600
+triggerall = (Ctrl)
+triggerall = (p2stateno != [120,155]) && (p2stateno != [5100,5150]) && p2bodydist y >= -80
+trigger1 = (p2bodydist x <= 200) && (random < 100)
+trigger2 = ((stateno = [200,699]) && random < 250) || ((stateno = 220 || stateno = 410 || stateno = 440 || stateno = 610 || stateno = 640) && random < 333) 
+trigger2 = movecontact
+value = ifelse(random <= 200,1051,1050)
+
+[State -1, Standing Chain Combo]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = (p2bodydist x <= 60)
 trigger1 = (stateno = 1050) && movecontact && time >= 40 && random < 500
 value = 1051
@@ -985,3 +996,46 @@ triggerall = (roundstate = 2) && (var(59) > 0)
 triggerall = (p2bodydist x <= 70)
 trigger1 = (stateno = 1051) && movecontact && time >= 40 && random < 500
 value = 1052
+
+;--|-AI Defense-|-----------------------------------------------------------
+;Thanks to BBH for guard AI which I then modified also I technically vibecoded cuz google straight up made code when I searched up about projectiles but I will utilize inguarddist now I AM SORRY also this is from the billybloxxer updae
+[State -1, Stand guard]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (Ctrl) && (Statetype = S)
+triggerall = StateType != A && (p2statetype != L)
+trigger1 = P2statetype != C
+trigger1 = P2Movetype = A
+trigger1 = (p2bodydist x <= 100) && (prevstateno != 5120) && (numproj = 0) && (statetype != A)
+trigger1 = ctrl
+trigger2 = enemy, numhelper >= 1+random%3  || enemy, numproj >= 1
+trigger2 = inguarddist && p2bodydist x >= 100
+trigger2 = random <= (ceil(((enemy, numproj)*60)+ 100) * abs(p2bodydist x/45)) || random <= (ceil(((enemy, numhelper)*25)+50) * abs(p2bodydist x/45))
+value = 130
+
+[State -1, S-to-C guard]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (Ctrl) && (Statetype = S)
+triggerall = StateType != A && (p2statetype != L)
+trigger1 = P2statetype = C
+trigger1 = P2Movetype = A
+trigger1 = (p2bodydist x <= 100) && (prevstateno != 5120) && (numproj = 0) && (statetype != A)
+trigger1 = stateno = 150
+trigger2 = enemy, numhelper >= 1+random%3  || enemy, numproj >= 1
+trigger2 = inguarddist && p2bodydist x >= 100
+trigger2 = random <= (ceil(((enemy, numproj)*60)+ 100) * abs(p2bodydist x/45)) || random <= (ceil(((enemy, numhelper)*25)+50) * abs(p2bodydist x/45))
+value = 152
+
+[State -1, Crouch guard]
+type = ChangeState
+triggerall = (roundstate = 2) && (var(59) > 0)
+triggerall = (Ctrl) && (Statetype = S)
+triggerall = StateType != A && (p2statetype != L)
+trigger1 = (p2bodydist x <= 100) && (prevstateno != 5120) && (numproj = 0) && (statetype != A)
+trigger1 = ctrl && P2statetype = C && P2Movetype = A
+trigger2 = random > 979 && P2statetype = C && P2Movetype = A
+trigger2 = enemy, numhelper >= 1+random%3  || enemy, numproj >= 1
+trigger2 = inguarddist && p2bodydist x >= 100 && (abs(p2bodydist y) >= 20)
+trigger2 = random <= (ceil(((enemy, numproj)*60)+ 100) * abs(p2bodydist x/45)) || random <= (ceil(((enemy, numhelper)*25)+50) * abs(p2bodydist x/45))
+value = 131

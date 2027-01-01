@@ -2394,6 +2394,13 @@ anim = 1100
 ctrl = 0
 sprpriority = 2
 
+[State 0, MoveHitReset]
+type = MoveHitReset
+trigger1 = time = 0
+;ignorehitpause = 
+;persistent = 
+
+
 [State 1000, 1]
 type = PlaySnd
 trigger1 = time = 0
@@ -2444,12 +2451,12 @@ persistent = 0
 
 [State 210, 2]
 type = HitDef
-trigger1 = vel x < 0
+trigger1 = !movecontact && vel x < 0
 attr = S, SA
 animtype  = Hard
 damage    = 92,4
 guardflag = HA
-pausetime = 12,11
+pausetime = 10,6
 sparkno = 3
 sparkxy = -10,-25
 hitsound   = S5,2
@@ -2468,12 +2475,12 @@ yaccel = .33
 
 [State 210, 2]
 type = HitDef
-trigger1 = vel x >= 0
+trigger1 = !movecontact && vel x >= 0
 attr = S, SA
 animtype  = Hard
 damage    = 92,4
 guardflag = HA
-pausetime = 12,11
+pausetime = 10,6
 sparkno = 3
 sparkxy = -10,-25
 hitsound   = S5,2
@@ -2537,7 +2544,7 @@ type = MoveHitReset
 triggerall = animelemtime(5) > 0
 trigger1 = BackEdgeBodyDist <= 20 && vel x < 0
 trigger2 = FrontEdgeBodyDist <= 20 && vel x > 0
-;trigger3 = movecontact && !movehit
+trigger3 = movecontact && !movehit
 
 [State 1027, Wall Bounce Spark]
 type = Explod
@@ -2586,6 +2593,24 @@ sound = S3999, 0
 poweradd = -1000
 time = 50
 movetime = 50
+
+[State 0, ]
+type = Explod
+trigger1 = Time = 0
+anim = 3998
+pos = 160,0
+postype = back
+facing = 1
+vfacing = 1
+bindtime = -1
+removetime = 50
+supermovetime = 65535
+pausemovetime = 65535
+scale = .5, .5
+sprpriority = -39
+ownpal = 1
+ignorehitpause = 1
+persistent = 1
 
 [State 3000, Hyper Background]
 type = Explod
@@ -2846,6 +2871,24 @@ sound = S3999, 1
 poweradd = -1500
 time = 30
 movetime = 0;30
+
+[State 0, ]
+type = Explod
+trigger1 = Time = 0
+anim = 3998
+pos = 160,0
+postype = back
+facing = 1
+vfacing = 1
+bindtime = -1
+removetime = 30
+supermovetime = 65535
+pausemovetime = 65535
+scale = .5, .5
+sprpriority = -39
+ownpal = 1
+ignorehitpause = 1
+persistent = 1
 
 [State 3000, Hyper Background]
 type = Explod
@@ -3346,6 +3389,16 @@ ctrl = 0
 ;---------------------------------------------------------------------------
 [Statedef -2]
 
+[State -3, Hurt Voice]
+type = PlaySnd
+triggerall = Life && Time = 1
+;with chance
+trigger1 = (((stateno = 5000 || stateno = 5020) && anim != 5000 && anim != 5010) || (stateno = 5010 && anim != 5020)) && random > 500
+;without chance
+trigger2 = stateno = 5070 || anim = 7696
+value = S5000,0+random%9
+channel = 1
+
 [State 0, RemoveExplod]
 type = RemoveExplod
 trigger1 = numtarget = 0
@@ -3377,17 +3430,6 @@ trigger1 = Stateno != 1052
 channel = 2
 ;ignorehitpause = 
 ;persistent = 
-
-[State -3, Hurt Voice]
-type = PlaySnd
-triggerall = Life && Time = 1 && random > 500
-trigger1 = stateno = 5000 || stateno = 5020
-trigger1 = anim != 5000 && anim != 5010
-trigger2 = stateno = 5010
-trigger2 = anim != 5020
-trigger3 = stateno = 5070
-value = S5000,0+random%9
-channel = 1
 
 [State -3, Hyper Win Helper]
 type = Helper
