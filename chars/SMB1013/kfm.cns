@@ -1,0 +1,3486 @@
+; KFM's constants and state file.
+; There are comments scattered through this file, so you may like to
+; take a look if would like to learn more about the cns.
+
+[Data]
+;Amount of life to start with
+life = 1000
+;attack power (more is stronger)
+attack = 100
+;defensive power (more is stronger)
+defence = 100
+;Percentage to increase defense everytime player is knocked down
+fall.defence_up = 50
+;Time which player lies down for, before getting up
+liedown.time = 60
+;Number of points for juggling
+airjuggle = 20
+;Default hit spark number for HitDefs
+sparkno = 2
+;Default guard spark number
+guard.sparkno = 40
+;1 to enable echo on KO
+KO.echo = 0
+;Volume offset (negative for softer)
+volume = 0
+;Variables with this index and above will not have their values
+;reset to 0 between rounds or matches. There are 60 int variables,
+;indexed from 0 to 59, and 40 float variables, indexed from 0 to 39.
+;If omitted, then it defaults to 60 and 40 for integer and float
+;variables repectively, meaning that none are persistent, i.e. all
+;are reset. If you want your variables to persist between matches,
+;you need to override state 5900 from common1.cns.
+IntPersistIndex = 60
+FloatPersistIndex = 40
+
+[Size]
+xscale = .45           ;Horizontal scaling factor.
+yscale = .45           ;Vertical scaling factor.
+ground.back = 15     ;Player width (back, ground)
+ground.front = 16    ;Player width (front, ground)
+air.back = 12        ;Player width (back, air)
+air.front = 12       ;Player width (front, air)
+height = 60          ;Height of player (for opponent to jump over)
+attack.dist = 160    ;Default attack distance
+proj.attack.dist = 90 ;Default attack distance for projectiles
+proj.doscale = 0     ;Set to 1 to scale projectiles too
+head.pos = -5, -90   ;Approximate position of head
+mid.pos = -5, -60    ;Approximate position of midsection
+shadowoffset = 0     ;Number of pixels to vertically offset the shadow
+draw.offset = 0,0    ;Player drawing offset in pixels (x, y). Recommended 0,0
+
+[Velocity]
+walk.fwd  = 2.6      ;Walk forward
+walk.back = -2.4     ;Walk backward
+run.fwd  = 6, 0    ;Run forward (x, y)
+run.back = -6,-3.8 ;Hop backward (x, y)
+jump.neu = 0,-8.4    ;Neutral jumping velocity (x, y)
+jump.back = -3    ;Jump back Speed (x, y)
+jump.fwd = 3       ;Jump forward Speed (x, y)
+runjump.back = -6,-8.1 ;Running jump speeds (opt)
+runjump.fwd = 6,-8.1      ;.
+airjump.neu = 0,-8.1      ;.
+airjump.back = -2.55      ;Air jump speeds (opt)
+airjump.fwd = 2.5         ;.
+air.gethit.groundrecover = -.15,-3.5  ;Velocity for ground recovery state (x, y) **MUGEN 1.0**
+air.gethit.airrecover.mul = .5,.2     ;Multiplier for air recovery velocity (x, y) **MUGEN 1.0**
+air.gethit.airrecover.add = 0,-4.5    ;Velocity offset for air recovery (x, y) **MUGEN 1.0**
+air.gethit.airrecover.back = -1       ;Extra x-velocity for holding back during air recovery **MUGEN 1.0**
+air.gethit.airrecover.fwd = 0         ;Extra x-velocity for holding forward during air recovery **MUGEN 1.0**
+air.gethit.airrecover.up = -2         ;Extra y-velocity for holding up during air recovery **MUGEN 1.0**
+air.gethit.airrecover.down = 1.5      ;Extra y-velocity for holding down during air recovery **MUGEN 1.0**
+
+[Movement]
+airjump.num = 1       ;Number of air jumps allowed (opt)
+airjump.height = 35   ;Minimum distance from ground before you can air jump (opt)
+yaccel = .44          ;Vertical acceleration
+stand.friction = .85  ;Friction coefficient when standing
+crouch.friction = .82 ;Friction coefficient when crouching
+stand.friction.threshold = 2          ;If player's speed drops below this threshold while standing, stop his movement **MUGEN 1.0**
+crouch.friction.threshold = .05       ;If player's speed drops below this threshold while crouching, stop his movement **MUGEN 1.0**
+air.gethit.groundlevel = 25           ;Y-position at which a falling player is considered to hit the ground **MUGEN 1.0**
+air.gethit.groundrecover.ground.threshold = -20 ;Y-position below which falling player can use the recovery command **MUGEN 1.0**
+air.gethit.groundrecover.groundlevel = 10   ;Y-position at which player in the ground recovery state touches the ground **MUGEN 1.0**
+air.gethit.airrecover.threshold = -1  ;Y-velocity above which player may use the air recovery command **MUGEN 1.0**
+air.gethit.airrecover.yaccel = .35    ;Vertical acceleration for player in the air recovery state **MUGEN 1.0**
+air.gethit.trip.groundlevel = 15      ;Y-position at which player in the tripped state touches the ground **MUGEN 1.0**
+down.bounce.offset = 0, 20            ;Offset for player bouncing off the ground (x, y) **MUGEN 1.0**
+down.bounce.yaccel = .4               ;Vertical acceleration for player bouncing off the ground **MUGEN 1.0**
+down.bounce.groundlevel = 12          ;Y-position at which player bouncing off the ground touches the ground again **MUGEN 1.0**
+down.friction.threshold = .05         ;If the player's speed drops below this threshold while lying down, stop his movement **MUGEN 1.0**
+
+;Default language victory quotes (optional).  **MUGEN 1.0**
+;If this section is included, the default language victory quotes must be in English.
+[Quotes]
+; Up to 100 victory quotes can be specified per language (victory0 - victory99)
+victory1 = "are you sure your not a noob?"
+victory2 = "Come back in 294879238479023 years"
+victory3 = "why dont u become bald if ur ded"
+victory4 = "You are already dead"
+victory5 = "I AM THE ONE THE ONE THE ONE"
+victory6 = "Noob ############################"
+victory7 = "The dab police will take care of you"
+victory8 = "Drop the drugs!"
+
+;---------------------------------------------------------------------------
+; Variable usage:
+; This is a record of the variables that KFM uses. Keeping a record of your
+; variable usage helps you avoid careless mistakes later.
+; var(1)  - Used in kfm.cmd for combo condition (updated every tick)
+; var(2)  - Used in Kung Fu Throw (state 800) to remember if fwd was being
+;           held (remembered from state 800 through state 810).
+
+;---------------------------------------------------------------------------
+; Super Jump (start)
+[Statedef 60]
+type    = S
+physics = S
+anim = 40
+ctrl = 0
+sprpriority = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = time = 0 
+anim = F62
+ID = 15
+pos = 0,-16
+postype = p1
+facing = 1
+vfacing = 1
+bindtime = 1
+removetime = -2
+scale = 1,4
+sprpriority = 3
+ownpal = 1
+removeongethit = 0
+
+[State 0, Explod]
+type = Explod
+trigger1 = time = 0 
+anim = F61
+ID = 15
+pos = 0,0
+postype = p1
+facing = 1
+vfacing = 1
+bindtime = 1
+removetime = -2
+scale = 2,2
+sprpriority = 3
+ownpal = 1
+removeongethit = 0
+
+[State 60, 6]
+type = PlaySnd
+trigger1 = Time = 0
+value = 60, 0
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X >= -4
+trigger1 = command = "holdback"
+trigger1 = Anim != 43
+x = -0.2
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X <= 4
+trigger1 = command = "holdfwd"
+trigger1 = Anim != 42
+x = 0.2
+
+[State 40, 1]
+type = VarSet
+trigger1 = Time = 0
+trigger2 = var(59) > 0
+trigger2 = p2bodydist X = [-10,10]
+sysvar(1) = 0
+
+[State 40, 2]
+type = VarSet
+trigger1 = command = "holdfwd"
+trigger2 = var(59) > 0
+trigger2 = p2bodydist X >= 10
+sysvar(1) = 1
+
+[State 40, 3]
+type = VarSet
+trigger1 = command = "holdback"
+trigger2 = var(59) > 0
+trigger2 = p2bodydist X <= -10
+sysvar(1) = -1
+
+[State 60, 4]
+type = VelSet
+trigger1 = AnimTime = 0
+x = ifelse(sysvar(1)=0, const(velocity.jump.neu.x), ifelse(sysvar(1)=1, const(velocity.jump.fwd.x), const(velocity.jump.back.x)))
+y = const(velocity.jump.y)
+
+[State 60, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 61
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Super Jump (up)
+[Statedef 61]
+type    = A
+physics = A
+anim = 41
+ctrl = 1
+
+[State 7000, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 35
+length = 35
+palcolor = 256
+palinvertall = 0
+palbright = 30,30,30
+palcontrast = 120,120,220
+palpostbright = 0,0,0
+paladd = 10,10,25
+palmul = .65,.65,.75
+timegap = 1
+framegap = 4
+trans = add
+
+[State 61, 1]
+type = VarSet
+trigger1 = Time = 0
+sysvar(1) = 0
+
+[state 61, 2]
+type = VelSet
+trigger1 = Time = 0
+y = -13.3
+
+[state 61, 3]
+type = VelAdd
+trigger1 = Time = 1
+y = -.102
+
+[State 61, Hold Back]
+type = veladd
+triggerall = var(59) <= 0
+triggerall = vel X >= -6
+trigger1 = Time >= 5 
+trigger1 = Command = "holdback" 
+trigger2 = var(59) > 0 ; Where if the AI isvnt is Behind in 10 pixels
+x = -.2
+
+[State 61, Hold FWD]
+type = veladd
+triggerall = var(59) <= 0
+triggerall = vel X <= 6
+trigger1 = Time >= 5 
+trigger1 = Command = "holdfwd" 
+trigger2 = var(59) > 0 ; Where if the AI is active
+trigger2 = p2bodydist X >= 10; If the Opponent is Foward in 10 pixels
+x = .2
+
+[State 61, 11]
+type = Turn
+trigger1 = P2Dist X < -5 ;0
+
+;---------------------------------------------------------------------------
+; Air Dash FWD
+[Statedef 101]
+type    = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 101
+sprpriority = 1
+
+[State 7000, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 30
+length = 15
+palcolor = 256
+palinvertall = 0
+palbright = 30,30,30
+palcontrast = 120,120,220
+palpostbright = 0,0,0
+paladd = 10,10,25
+palmul = .65,.65,.75
+timegap = 1
+framegap = 4
+trans = add
+
+[State 0, AngleDraw]
+type = AngleDraw
+trigger1 = 1
+;value = 1
+;scale = 1 
+;ignorehitpause = 
+;persistent = 
+
+[State 0, AngleAdd]
+type = AngleAdd
+trigger1 = time%1 = 0 & Time < 19
+value = -20
+;ignorehitpause = 
+;persistent =
+
+[State 0, AngleSet]
+type = AngleSet
+trigger1 = time = 0 | time = 20
+value = 0
+;ignorehitpause = 
+;persistent = 
+
+[State -3, Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = 100, 0
+
+[State 105, 1]
+type = VelSet
+trigger1 = Time = 0
+x = 8
+y = 0
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 20
+statetype = A       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = A         ;A,C,S,N
+
+;---------------------------------------------------------------------------
+; Dash Back
+[Statedef 102]
+type    = A
+movetype = I
+physics = N
+ctrl = 0
+anim = 101
+sprpriority = 1
+
+[State 7000, AfterImage]
+type = AfterImage
+trigger1 = time = 1
+time = 30
+length = 15
+palcolor = 256
+palinvertall = 0
+palbright = 30,30,30
+palcontrast = 120,120,220
+palpostbright = 0,0,0
+paladd = 10,10,25
+palmul = .65,.65,.75
+timegap = 1
+framegap = 4
+trans = add
+
+[State 0, AngleDraw]
+type = AngleDraw
+trigger1 = 1
+;value = 1
+;scale = 1 
+;ignorehitpause = 
+;persistent = 
+
+[State 0, AngleAdd]
+type = AngleAdd
+trigger1 = time%1 = 0 & Time < 19
+value = 20
+;ignorehitpause = 
+;persistent =
+
+[State 0, AngleSet]
+type = AngleSet
+trigger1 = time = 0 | time = 20
+value = 0
+;ignorehitpause = 
+;persistent = 
+
+[State -3, Sound]
+type = PlaySnd
+trigger1 = Time = 0
+value = 100, 0
+
+[State 105, 1]
+type = VelSet
+trigger1 = Time = 0
+x = -8
+y = 0
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = time = 20
+statetype = A       ;S,A,C,L
+movetype = I        ;I,A,H
+physics = A         ;A,C,S,N
+
+;---------------------------------------------------------------------------
+; Lose by Time Over
+; CNS difficulty: basic
+[Statedef 170]
+type = S
+ctrl = 0
+anim = 170
+velset = 0,0
+
+[State 170, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+;---------------------------------------------------------------------------
+; Win state decider
+; CNS difficulty: basic
+[Statedef 180]
+type = S
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 0
+range = 0,1
+
+[State 180, 1]
+type = ChangeState
+trigger1 = var(0) = 0
+value = 181
+
+[State 180, 1]
+type = ChangeState
+trigger1 = var(0) = 1
+value = 182
+
+;---------------------------------------------------------------------------
+; Win pose 1 - Bow
+; CNS difficulty: basic
+[Statedef 181]
+type = S
+ctrl = 0
+anim = 181
+velset = 0,0
+sprpriority = 1
+
+[State 0, SprPriority]
+type = SprPriority
+trigger1 = animelem = 11
+value = -4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 1
+value = S180,2
+
+[State 181, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+
+;---------------------------------------------------------------------------
+; Win pose 1 - Bow
+; CNS difficulty: basic
+[Statedef 182]
+type = S
+ctrl = 0
+anim = 182
+velset = 0,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 0
+value = S180,0
+channel = 3
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 = time < 500
+flag = RoundNotOver
+
+[State 0, AssertSpecial]
+type = AssertSpecial
+trigger1 = 1
+flag = NoMusic
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = anim = 182 && animelem = 69
+value = 1821
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = anim = 1821 && animelem = 1
+time = 10
+freq = 100
+ampl = -60
+phase = 90
+;ignorehitpause = 
+;persistent = 
+
+
+[State -3, Hurt Voice]
+type = PlaySnd
+trigger1 = anim = 1821 && animelem = 1
+value = S5000,5
+
+[State -3, Hurt Voice]
+type = PlaySnd
+trigger1 = anim = 1821 && animelem = 1
+value = 180,1
+channel = 3
+
+[State 181, 1]
+type = NotHitBy
+trigger1 = 1
+value = SCA
+time = 1
+
+;---------------------------------------------------------------------------
+; PREINTRO 1
+[Statedef 190]
+type = S
+
+[State 0, VarRandom]
+type = VarRandom
+trigger1 = time = 0
+v = 0
+range = 0,2
+
+[State 180, 1]
+type = ChangeState
+trigger1 = var(0) = 2
+trigger2 = (P2Name = "Hank J. Wimbleton" || P4Name = "Hank J. Wimbleton") || (P2Name = "Madness Combat - Hank J Wimbleton" || P4Name = "Madness Combat - Hank J Wimbleton")
+trigger3 = (P2Name = "The Protagonist" || P4Name = "The Protagonist" || Enemynear, Name = "The Protagonist") && Enemynear, Authorname = "Logic"
+trigger4 = (P2Name = "Hank" || P4Name = "Hank" || Enemynear, Name = "Hank") && Enemynear, Authorname = "MADRichard"
+value = 196
+
+[State 180, 1]
+type = ChangeState
+trigger1 = var(0) = 0
+value = 191
+
+[State 180, 1]
+type = ChangeState
+trigger1 = var(0) = 1
+value = 192
+
+;---------------------------------------------------------------------------
+; Introduction - Dragged In
+[Statedef 191]
+type = S
+ctrl = 0
+anim = 191
+velset = 0,0
+
+[State 191, 1] ;Freeze animation until PreIntro is over
+type = ChangeAnim
+trigger1 = RoundState = 0
+value = 191
+
+[State 191, 2] ;Assert this until you want "round 1, fight" to begin
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 191, 3] ;Change to stand state when done
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+;---------------------------------------------------------------------------
+; Introduction 2 - Turn Around
+[Statedef 192]
+type = S
+ctrl = 0
+anim = 192
+velset = 0,0
+
+[State 191, 1] ;Freeze animation until PreIntro is over
+type = ChangeAnim
+trigger1 = RoundState = 0
+value = 1922
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S190,1
+channel = 1 
+
+[State 191, 2] ;Assert this until you want "round 1, fight" to begin
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 191, 3] ;Change to stand state when done
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+;---------------------------------------------------------------------------
+; Introduction - Madniss
+[Statedef 196]
+type = S
+ctrl = 0
+anim = 196
+velset = 0,0
+
+[State 191, 1] ;Freeze animation until PreIntro is over
+type = ChangeAnim
+trigger1 = RoundState = 0
+value = 196
+
+[State 191, 2] ;Assert this until you want "round 1, fight" to begin
+type = AssertSpecial
+trigger1 = 1
+flag = Intro
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S5000,1
+channel = 1
+
+[State -3, Hurt Voice]
+type = PlaySnd
+trigger1 = animelem = 23 || animelem = 26 || animelem = 28 || animelem = 30
+value = S5000,0+random%9
+channel = 1
+
+[State -3, Hurt Voice]
+type = PlaySnd
+trigger1 = animelem = 23 || animelem = 25 || animelem = 26 || animelem = 27 || animelem = 28 || animelem = 29 || animelem = 30
+value = S5000,0+random%9
+channel = 2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 32
+value = S190,0
+channel = 1
+
+[State 0, StopSnd]
+type = StopSnd
+trigger1 = animelem = 32
+channel = 2
+
+
+[State 191, 3] ;Change to stand state when done
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+
+
+;---------------------------------------------------------------------------
+; Taunt
+; CNS difficulty: easy
+[Statedef 195]
+type = S
+ctrl = 0
+anim = 195
+velset = 0,0
+movetype = A
+physics = S
+sprpriority = 2
+
+[State 210, 1]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = animelem = 4
+movetype = I        ;I,A,H
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 2
+value = 195, 0
+channel = 1
+
+[State 195, 1]
+type = CtrlSet
+trigger1 = Time = 50
+value = 1
+
+[State 195, 2]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+
+;---------------------------------------------------------------------------
+; Stand Light Punch
+[Statedef 200]
+type    = S                      ;State-type: S-stand, C-crouch, A-air, L-liedown
+movetype= A                      ;Move-type: A-attack, I-idle, H-gethit
+physics = S                      ;Physics: S-stand, C-crouch, A-air
+juggle  = 4;Number of air juggle points move takes
+;Commonly-used controllers:
+velset = 0,0                     ;Set velocity (x,y) (Def: no change)
+ctrl = 0                         ;Set ctrl (Def: no change)
+anim = 200                       ;Change animation (Def: no change)
+poweradd = 10                    ;Power to add (Def: 0)
+sprpriority = 2                  ;Set p1's sprite layering priority to 2 (in front)
+
+[State 200, 1]
+type = HitDef
+trigger1 = time = 0
+attr = S, NA                     ;Attribute: Standing, Normal Attack
+damage = 20, 0                   ;Damage that move inflicts, guard damage
+animtype = Light                 ;Animation type: Light, Medium, Heavy, Back (def: Light)
+guardflag = MA                   ;Flags on how move is to be guarded against
+hitflag = MAF                    ;Flags of conditions that move can hit
+priority = 3, Hit                ;Attack priority: 0 (least) to 7 (most), 4 default
+;Hit/Miss/Dodge type (Def: Hit)
+pausetime = 8, 8                 ;Time attacker pauses, time opponent shakes
+sparkno = 0                      ;Spark anim no (Def: set above)
+sparkxy = -10, -76               ;X-offset for the "hit spark" rel. to p2,
+;Y-offset for the spark rel. to p1
+hitsound = S5, 0                  ;Sound to play on hit
+guardsound = S6, 0                ;Sound to play on guard
+ground.type = High               ;Type: High, Low, Trip (def: Normal)
+ground.slidetime = 5             ;Time that the opponent slides back
+ground.hittime  = 11             ;Time opponent is in hit state
+ground.velocity = -3             ;Velocity at which opponent is pushed
+airguard.velocity = -1,-.8     ;Guard velocity in air (def: (air.xvel*1.5, air.yvel/2))
+air.type = High                  ;Type: High, Low, Trip (def: same as ground.type)
+air.velocity = -1,-3           ;X-velocity at which opponent is pushed,
+;Y-velocity at which opponent is pushed
+air.hittime = 15                 ;Time before opponent regains control in air
+
+[State 200, 2]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 0
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 2
+value = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 200, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Standing Medium punch
+[Statedef 210]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+poweradd= 30
+ctrl = 0
+velset = 2,0
+anim = 210
+sprpriority = 2
+
+[State 210, 1]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 1
+
+[State 210, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = S, NA
+animtype  = Medium
+damage    = 48
+guardflag = MA
+pausetime = 8,8
+sparkno = 1
+sparkxy = -10,-70
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -6
+air.velocity = -2.5,-4
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 5
+value = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 210, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Standing strong punch
+[Statedef 220]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+poweradd= 30
+ctrl = 0
+anim = ifelse(ifelse(var(59) <= 0,command = "holdfwd",random <=600), 221, 220)
+sprpriority = ifelse(command = "holdfwd", 1, -1)
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = Anim = 220 && Time = 0
+trigger2 = Anim = 221 && Time = 0
+x = ifelse(anim = 221, vel x*1.25, 2)
+y = 0
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = Anim = 221 && animelemtime(4) >= 0 && animelemtime(6) < 0 && !movecontact
+x = 6
+
+[State 210, 1]
+type = PlaySnd
+trigger1 = Anim = 220 && Time = 2
+trigger2 = Anim = 221 && animelem = 4
+value = 0, 2
+
+[State 210, 1]
+type = PlaySnd
+trigger1 = Anim = 221 && Time = 2
+value = 200, 0
+
+[State 0, Explod]
+type = Explod
+trigger1 = Anim = 221 && Animelem = 5
+anim = 222
+pos = 0,0
+postype = P1  ;P2, Front, Back, Left, Right
+bindtime = 2
+removetime = -2
+scale = const(size.xscale),const(size.yscale)
+sprpriority = 1
+ontop = 0
+removeongethit = 1
+ignorehitpause = 1
+;persistent = 
+
+[State 210, 2]
+type = HitDef
+triggerall = anim = 220
+trigger1 = Time = 0
+attr = S, NA
+animtype  = Hard
+damage    = 57;,2
+guardflag = MA
+pausetime = 12,12
+sparkno = 2
+sparkxy = -10,-70
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -5
+air.velocity = -2.5,-4
+
+[State 210, 2]
+type = HitDef
+triggerall = anim = 221
+trigger1 = Time = 0
+attr = S, NA
+animtype  = Hard
+damage    = 88,4
+guardflag = HA
+pausetime = 12,14
+sparkno = 2
+sparkxy = -10,-70
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 30
+ground.velocity = -6,-3.5
+air.velocity = -6,-3
+envshake.time = 7
+envshake.freq = 80
+envshake.ampl = -5
+envshake.phase = 90
+
+[State 0, PlaySnd]
+type = PlaySnd
+triggerall = anim = 221
+trigger1 = movehit = 1
+value = S7,0+random%2
+ignorehitpause = 1
+persistent = 0
+
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = anim = 221 && movecontact
+x = -1
+persistent = 0
+
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = anim = 220 && animelem = 6
+trigger1 = anim = 221 && animelem = 9
+value = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 210, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Standing light kick
+[Statedef 230]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+poweradd= 11
+ctrl = 0
+velset = 0,0
+anim = 230
+sprpriority = 2
+
+[State 230, 1]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 0
+
+[State 230, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = S, NA
+animtype  = Medium
+damage    = 26
+guardflag = MA
+pausetime = 8,8
+sparkno = 0
+sparkxy = -10,-37
+hitsound   = S5,0
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 10
+ground.hittime  = 14
+ground.velocity = -1
+air.velocity = -1,-3.5
+
+[State 230, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Standing Medium kick
+[Statedef 240]
+type    = S
+movetype= A
+physics = S
+juggle  = 5
+poweradd= 30
+ctrl = 0
+velset = 3,0
+anim = 240
+sprpriority = 2
+
+[State 240, 1]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 1
+
+[State 240, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = S, NA
+animtype  = Medium
+damage    = 49
+guardflag = MA
+pausetime = 8,8
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 12
+ground.hittime  = 17
+ground.velocity = -2
+air.velocity = -2.2,-3.2
+
+[State 240, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Standing strong kick
+[Statedef 250]
+type    = S
+movetype= A
+physics = S
+juggle  = 5
+poweradd= 30
+ctrl = 0
+velset = 2,0
+anim = 250
+sprpriority = 2
+
+[State 240, 1]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 2
+
+[State 240, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = S, NA
+animtype  = Up
+damage    = 58;,2
+guardflag = MA
+pausetime = 12,12
+sparkno = 2
+sparkxy = 20,-60
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 12
+ground.hittime  = 17
+ground.velocity = -1,-6
+air.velocity = -1,-6
+
+[State 240, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Crouching light punch
+[Statedef 400]
+type    = C
+movetype= A
+physics = C
+juggle  = 4
+poweradd= 8
+ctrl = 0
+anim = 400
+sprpriority = 2
+
+[State 400, 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 0
+
+[State 400, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = C, NA
+damage    = 20
+priority  = 3
+animtype  = Light
+hitflag = MAF
+guardflag = L
+pausetime = 8,8
+sparkno = 0
+sparkxy = -10,-42
+hitsound   = S5,0
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 4
+ground.hittime  = 9
+ground.velocity = -2
+air.velocity = -1.5,-3
+
+[State 400, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Crouching medium punch
+[Statedef 410]
+type    = C
+movetype= A
+physics = C
+juggle  = 6
+poweradd= 25
+ctrl = 0
+anim = 410
+sprpriority = 2
+
+[State 410, 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 1
+
+;This is the first hit, triggered on the 3rd element of animation.
+[State 410, 2]
+type = HitDef
+trigger1 = time = 0
+attr = C, NA
+damage    = 48
+animtype  = Medium
+hitflag = MAF
+guardflag = M
+pausetime = 8,8
+sparkno = 1
+sparkxy = -10,-55
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 12
+ground.hittime  = 17
+ground.velocity = -2
+air.velocity = -3,-4
+
+[State 410, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Crouching strong punch
+[Statedef 420]
+type    = C
+movetype= A
+physics = C
+juggle  = 6
+poweradd= 25
+ctrl = 0
+anim = 420
+sprpriority = 2
+
+[State 410, 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 2
+
+;This is the first hit, triggered on the 3rd element of animation.
+[State 410, 2]
+type = HitDef
+trigger1 = time = 0
+attr = C, NA
+damage    = 57;,2
+animtype  = Medium
+hitflag = MAF
+guardflag = M
+pausetime = 8,4
+sparkno = 3
+sparkxy = 0,-70
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 12
+ground.hittime  = 15
+ground.velocity = -1,-11;.6
+air.velocity = -1,-10;.6
+air.hittime = 65
+fall = 0
+
+[State 410, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Crouching light kick
+[Statedef 430]
+type    = C
+movetype= A
+physics = C
+juggle  = 5
+poweradd= 11
+ctrl = 0
+anim = 430
+sprpriority = 2
+
+[State 430, 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 0
+
+[State 430, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = C, NA
+damage    = 26
+animtype  = Light
+hitflag = MAFD
+guardflag = L
+pausetime = 8,8
+sparkno = 0
+sparkxy = -10,-8
+hitsound   = S5,0
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 6
+ground.hittime  = 10
+ground.velocity = -5
+air.velocity = -2,-3
+down.velocity = -5,0
+down.hittime = 22
+
+[State 430, 3]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Crouching Medium Kick
+[Statedef 440]
+type    = C
+movetype= A
+physics = C
+juggle  = 6
+poweradd= 20
+ctrl = 0
+anim = 440
+sprpriority = 2
+
+[State 440, 2]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 1
+
+[State 440, 3]
+type = HitDef
+trigger1 = Time = 0
+attr = C, NA
+damage    = 49
+hitflag = MAFD
+guardflag = L
+pausetime = 8,8
+sparkno = 1
+sparkxy = -5,-10
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 10
+ground.hittime  = 15
+ground.velocity = -3,0
+air.velocity = -3,0
+guard.velocity = -5
+
+[State 440, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Crouching Strong Kick
+[Statedef 450]
+type    = C
+movetype= A
+physics = C
+juggle  = 7
+poweradd= 35
+ctrl = 0
+anim = 450
+sprpriority = 2
+velset = 8,0
+
+[State 440, 2]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 2
+
+[State 440, 3]
+type = HitDef
+trigger1 = Time = 0
+attr = C, NA
+damage    = 58;,2
+hitflag = MAFD
+guardflag = L
+pausetime = 12,12
+sparkno = 3
+sparkxy = -5,-10
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = Trip
+ground.slidetime = 10
+ground.hittime  = 17
+ground.velocity = -1.5,-2
+air.velocity = -1.2,-3
+guard.velocity = -5
+fall = 1
+
+[State 440, 4]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 11
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Jump Light Punch
+[Statedef 600]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+poweradd= 5
+ctrl = 0
+anim = 600
+sprpriority = 2
+
+[State 600, 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 0
+
+[State 600, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = A, NA
+damage = 20, 0
+guardflag = HA
+priority = 3
+pausetime = 8,8
+sparkno = 0
+sparkxy = -10,-76
+hitsound   = S5,0
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 5
+ground.hittime  = 8
+ground.velocity = -4
+air.velocity = -1.3,-3
+air.hittime = 14
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 2
+value = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 600, 3]
+type = CtrlSet
+trigger1 = Time = 17
+value = 1
+
+;---------------------------------------------------------------------------
+;Jump Medium Punch
+[Statedef 610]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+poweradd= 30
+ctrl = 0
+anim = 600
+sprpriority = 2
+
+[State 610, 2]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 1
+
+[State 600, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = A, NA
+damage = 48, 0
+guardflag = HA
+priority = 3
+pausetime = 8,8
+sparkno = 1
+sparkxy = -10,-76
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 5
+ground.hittime  = 8
+ground.velocity = -4
+air.velocity = -1.3,-3
+air.hittime = 14
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 3
+value = 1
+;ignorehitpause = 
+;persistent =
+
+;-----------------------------------------------------------------------------
+;Jumping Strong Punch
+[Statedef 620]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+ctrl = 0
+anim = 620
+poweradd = 55
+sprpriority = 2
+
+[State 620, PlaySnd]
+type = PlaySnd
+trigger1 = Time = 0
+value = 0,2
+
+[State 620, HitDef]
+type = HitDef
+trigger1 = time = 0
+attr = A,NA
+damage    = 57;,2
+animtype = Hard
+guardflag = MA
+hitflag = MAF
+priority = 4, Hit
+pausetime = 8,10
+sparkno = 3
+sparkxy = -10, -85
+hitsound = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 18
+ground.hittime  = 25
+ground.velocity = -10
+air.velocity = -12,10
+air.hittime = 25
+air.fall = 1
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 5
+value = 1
+;ignorehitpause = 
+;persistent =
+
+;---------------------------------------------------------------------------
+;Jump Light Kick
+[Statedef 630]
+type    = A
+movetype= A
+physics = A
+juggle  = 3
+poweradd= 10
+ctrl = 0
+anim = 630
+sprpriority = 2
+
+[State 630, 1]
+type = PlaySnd
+trigger1 = Time = 1
+value = 0, 0
+
+[State 600, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = A, NA
+damage = 26, 0
+guardflag = HA
+priority = 3
+pausetime = 8,8
+sparkno = 0
+sparkxy = -10,-20
+hitsound   = S5,0
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 5
+ground.hittime  = 8
+ground.velocity = -4
+air.velocity = -1.3,-2
+air.hittime = 14
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 3
+value = 1
+
+;---------------------------------------------------------------------------
+;Jump Medium Kick
+[Statedef 640]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+poweradd= 30
+ctrl = 0
+anim = 640
+sprpriority = 2
+
+[State 640, 2]
+type = PlaySnd
+trigger1 = Time = 2
+value = 0, 1
+
+[State 600, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = A, NA
+damage = 49, 0
+guardflag = HA
+priority = 3
+pausetime = 8,8
+sparkno = 1
+sparkxy = -10,-50
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 5
+ground.hittime  = 8
+ground.velocity = -4
+air.velocity = -1.3,-2
+air.hittime = 14
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 4
+value = 1
+
+;-----------------------------------------------------------------------------
+;Jumping strong kick
+[Statedef 650]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+ctrl = 0
+anim = 650
+poweradd = 55
+sprpriority = 2
+
+[State 620, PlaySnd]
+type = PlaySnd
+trigger1 = Time = 0
+value = 0,2
+
+[State 620, HitDef]
+type = HitDef
+trigger1 = time = 0
+attr = A,NA
+damage    = 62;,2
+animtype = Hard
+guardflag = MA
+hitflag = MAF
+priority = 4, Hit
+pausetime = 8,10
+sparkno = 3
+sparkxy = -10, -50
+hitsound = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 18
+ground.hittime  = 25
+ground.velocity = -10
+air.velocity = -12,10
+air.hittime = 25
+air.fall = 1
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 7
+value = 1
+;ignorehitpause = 
+;persistent =
+
+;---------------------------------------------------------------------------
+;Kung Fu Throw - Attempt
+; CNS difficulty: medium-advanced
+; Description: Throws are not difficult to make, although then can be
+;     tedious at times. Throw attempt states have a HitDef of a
+;     special format. The key parameters in a throw are p1stateno
+;     and p2stateno. If the HitDef successfully connects, then
+;     the attacker will change to the state number specified by
+;     p1stateno, and the opponent will be change to the state
+;     number assigned to p2stateno. The special thing about p2stateno
+;     is that the opponent will be temporarily brought into the
+;     attacker's state file. In this case, no matter who the
+;     opponent is, he will be taken to state 820 of this file (kfm.cns)
+;     and remain here until the end of the throw (look at his debug
+;     information when he is being thrown; the text changes to yellow
+;     to mean that he is in another player's state file).
+[Statedef 800]
+type    = S
+movetype= A
+physics = S
+juggle  = 0
+velset = 0,0
+ctrl = 0
+anim = 800
+sprpriority = 2
+
+[State 810, Grab Sound]
+type = PlaySnd
+trigger1 = AnimElem = 2
+value = 1, 0
+
+; Notes: The '-' symbol in the hitflag field means that it only affects
+;   players who are not in a hit state. This prevents KFM from combo-ing
+;   into the throw. The priority should be set to a low number, such as
+;   1 or 2, so that the throw does not take precedence over normal attacks.
+;   The type of priority must always be set to "Miss" or "Dodge" for throws,
+;   otherwise strange behavior can result.
+[State 800, 1]
+type = HitDef
+Trigger1 = Time = 0
+attr = S, NT          ;Attributes: Standing, Normal Throw
+hitflag = M-          ;Affect only ground people who are not being hit
+priority = 1, Miss    ;Throw has low priority, must be miss or dodge type.
+sparkno = -1          ;No spark
+p1sprpriority = 1     ;Draw p1's sprite in front of p2
+                      ;p2's sprite priority is set to 0 by default
+p1facing = 1
+p2facing = 1          ;Force p2 to face KFM
+p1stateno = 810       ;On success, KFM changes to state 810
+p2stateno = 820       ;If hit, p2 changes to state 820 in KFM's cns
+guard.dist = 0        ;This prevents p2 from going into a guard state if close
+fall = 1              ;Force p2 into falling down
+
+[State 800, 2]
+type = ChangeState
+Trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Kung Fu Throw - Throwing the opponent
+; Description: In this state, KFM throws the opponent by binding him to
+;     various offsets based on his current frame of animation. For
+;     example, [State 810, Bind 1] binds the opponent to an offset of
+;     28 pixels in front of KFM. That puts him around where KFM's hand
+;     is at. Is is important to keep the opponent bound using a
+;     TargetBind controller at all times, until you let him go. This
+;     is especially important if your player has a Clsn2 box that
+;     allows him to get hit while throwing someone. Each time a player
+;     gets hit, all his bound targets will be set to a fall state. If
+;     the opponent is not bound, then he may get stuck in his thrown
+;     state when his attacker is knocked out of the throw halfway.
+; Notes: There is a TargetLifeAdd controller to decrease the opponent's
+;     life, and a TargetState controller to change his state to a
+;     falling state when KFM lets go of him.
+[Statedef 810]
+type    = S
+movetype= A
+physics = N
+anim = 810
+poweradd = 0
+
+[State 810, Grab Sound]
+type = PlaySnd
+trigger1 = AnimElem = 2
+value = 1, 1
+
+[State 810, Throw Sound]
+type = PlaySnd
+trigger1 = AnimElem = 3
+value = 800, 1
+
+[State 810, Bind 1]
+type = TargetBind
+trigger1 = AnimElemTime(2) < 0
+pos = 28, 0
+
+[State 810, Bind 2-4]
+type = TargetBind
+trigger1 = AnimElemTime(2) >= 0 && AnimElemTime(3) < 0
+pos = 30, 0
+
+[State 810, Bind 5]
+type = TargetBind
+trigger1 = AnimElemTime(3) >= 0 && AnimElemTime(4) < 0
+pos = 30, -400
+
+[State 810, Hurt 11]
+type = TargetLifeAdd
+trigger1 = AnimElem = 3
+value = -80
+
+[State 810, Throw 11]
+type = TargetState
+trigger1 = AnimElem = 4
+value = 821
+
+[State 810, State End]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+;Thrown by Kung Fu Throw
+; (a custom gethit state)
+; Description: This is the state that the opponent changes to after being
+;     hit by KFM's throw HitDef. The important thing here is to use a
+;     ChangeAnim2 controller. The difference between ChangeAnim2 and
+;     ChangeAnim is that ChangeAnim2 changes the player's animation to
+;     an action in the AIR file of the attacker (in this case, kfm.air),
+;     whereas ChangeAnim always changes the player to an action in his
+;     own AIR file. Look at Action 820 in kfm.air for some extra
+;     comments.
+[Statedef 820]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+
+[State 0, ScreenBound]
+type = ScreenBound
+trigger1 = 1 
+value = 0
+movecamera = 1,0
+
+[State 820, 1]
+type = ChangeAnim2
+Trigger1 = Time = 0
+value = 820
+
+;In case attacker loses binding on player for any reason, this controller
+;guarantees that the player will never get stuck in this thrown state.
+[State 820, 2]
+type = SelfState
+trigger1 = !gethitvar(isbound)
+value = 5050
+
+;---------------------------------------------------------------------------
+;Thrown by Kung Fu Throw - thrown into the air
+; (a custom gethit state)
+; Description: This state has the opponent flying through the air and
+;     falling down onto the ground. The SelfState controller sets the
+;     opponent back using to his own state file when he his the ground.
+;     Controllers 821,2 and 821,3 allow the opponent to recover by
+;     hitting his recovery command when he is falling.
+[Statedef 821]
+type    = A
+movetype= H
+physics = N
+velset = 0,0
+poweradd = 10
+
+[State 0, ScreenBound]
+type = ScreenBound
+trigger1 = 1 
+value = 0
+movecamera = 1,0
+
+[State 821, 1] ;Gravity
+type = VelAdd
+Trigger1 = 1
+y = 1
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+time = 4
+freq = 60
+ampl = -4
+phase = 90
+;ignorehitpause = 
+;persistent = 
+
+[State 0, VelSet]
+type = PosSet
+trigger1 = life = 0
+y = 99999
+[State 0, SelfState]
+type = SelfState
+trigger1 = life = 0
+value = 5150
+ 
+[State 821, 4] ;Hit ground
+type = SelfState
+trigger1 = Vel Y > 0
+trigger1 = Pos Y >= 0
+value = 5100 ;Hit ground
+
+;---------------------------------------------------------------------------
+; Pistol Normal
+[Statedef 1000]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+poweradd= 55
+velset = 0,0
+anim = 1000
+ctrl = 0
+sprpriority = 4
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 1
+value = 1000, 0
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 2
+value = 1001, 10
+channel = 1
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = AnimElemTime(3) >= 0 && AnimElemTime(4) <= 0
+trigger1 = ifelse(var(59) <= 0,command = "hold_x",random <= time*5) || time <= 10
+value = anim
+elem = 3
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 4
+value = 1000, 1
+
+[State 0, Darken]
+type = Explod
+trigger1 = animelem = 4
+anim = 1004
+ID = 1004
+pos = 160,120
+postype = Left
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = 999,999
+sprpriority = 6
+ontop = 0
+ownpal = 1
+
+[State 0, Flash]
+type = Explod
+trigger1 = animelem = 4
+anim = 1005
+ID = 1005
+pos = 0,0
+postype = P1  ;P2, Front, Back, Left, Right
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = const(size.xscale),const(size.yscale)
+sprpriority = 8
+ontop = 0
+ownpal = 1
+removeongethit = 1
+
+[State 0, Cooldown]
+type = Explod
+trigger1 = animelem = 4
+anim = 9999
+ID = 1000
+;pos = 0,0
+;postype = P1  ;P2, Front, Back, Left, Right
+;facing = 1
+;vfacing = 1
+bindtime = 1
+removetime = 40
+removeongethit = 1
+persistent = 0
+
+[State 0, Helper]
+type = Helper
+trigger1 = animelem = 4
+helpertype = Normal ;Player
+name = "Carnig"
+ID = 1001
+stateno = 1001
+pos = 51,-63
+postype = P1    ;P2, Front, Back, Left, Right
+facing = 1
+;keyctrl = 0
+ownpal = 0
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 7
+value = 1
+
+[State 1000, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Pistol Up
+[Statedef 1010]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+poweradd= 55
+velset = 0,0
+anim = 1010
+ctrl = 0
+sprpriority = 2
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 1
+value = 1000, 0
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 2
+value = 1001, 10
+channel = 1
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = AnimElemTime(3) >= 0 && AnimElemTime(4) <= 0
+trigger1 = ifelse(var(59) <= 0,command = "hold_y",random <= time*5) || time <= 10
+value = anim
+elem = 3
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 4
+value = 1000, 1
+
+[State 0, Darken]
+type = Explod
+trigger1 = animelem = 4
+anim = 1004
+ID = 1004
+pos = 160,120
+postype = Left
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = 999,999
+sprpriority = 6
+ontop = 0
+ownpal = 1
+
+[State 0, Flash]
+type = Explod
+trigger1 = animelem = 4
+anim = 1006
+ID = 1005
+pos = 0,0
+postype = P1  ;P2, Front, Back, Left, Right
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = const(size.xscale),const(size.yscale)
+sprpriority = 8
+ontop = 0
+ownpal = 1
+removeongethit = 1
+
+[State 0, Cooldown]
+type = Explod
+trigger1 = animelem = 4
+anim = 9999
+ID = 1000
+;pos = 0,0
+;postype = P1  ;P2, Front, Back, Left, Right
+;facing = 1
+;vfacing = 1
+bindtime = 1
+removetime = 40
+removeongethit = 1
+persistent = 0
+
+[State 0, Helper]
+type = Helper
+trigger1 = animelem = 4
+helpertype = Normal ;Player
+name = "Carnig"
+ID = 1001
+stateno = 1001
+pos = 49,-77
+postype = P1    ;P2, Front, Back, Left, Right
+facing = 1
+;keyctrl = 0
+ownpal = 0
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 7
+value = 1
+
+[State 1000, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+; Pistol Down
+[Statedef 1020]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+poweradd= 55
+velset = 0,0
+anim = 1020
+ctrl = 0
+sprpriority = 2
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 1
+value = 1000, 0
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 2
+value = 1001, 10
+channel = 1
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+triggerall = AnimElemTime(3) >= 0 && AnimElemTime(4) <= 0
+trigger1 = ifelse(var(59) <= 0,command = "hold_z",random <= time*5) || time <= 10
+value = anim
+elem = 3
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = Animelem = 4
+value = 1000, 1
+
+[State 0, Darken]
+type = Explod
+trigger1 = animelem = 4
+anim = 1004
+ID = 1004
+pos = 160,120
+postype = Left
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = 999,999
+sprpriority = 6
+ontop = 0
+ownpal = 1
+
+[State 0, Flash]
+type = Explod
+trigger1 = animelem = 4
+anim = 1007
+ID = 1005
+pos = 0,0
+postype = P1  ;P2, Front, Back, Left, Right
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = const(size.xscale),const(size.yscale)
+sprpriority = 8
+ontop = 0
+ownpal = 1
+removeongethit = 1
+
+[State 0, Cooldown]
+type = Explod
+trigger1 = animelem = 4
+anim = 9999
+ID = 1000
+;pos = 0,0
+;postype = P1  ;P2, Front, Back, Left, Right
+;facing = 1
+;vfacing = 1
+bindtime = 1
+removetime = 40
+removeongethit = 1
+persistent = 0
+
+[State 0, Helper]
+type = Helper
+trigger1 = animelem = 4
+helpertype = Normal ;Player
+name = "Carnig"
+ID = 1001
+stateno = 1001
+pos = 41,-88
+postype = P1    ;P2, Front, Back, Left, Right
+facing = 1
+;keyctrl = 0
+ownpal = 0
+size.xscale = const(size.xscale)
+size.yscale = const(size.yscale)
+
+[State 0, CtrlSet]
+type = CtrlSet
+trigger1 = animelem = 7
+value = 1
+
+[State 1000, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+;---------------------------------------------------------------------------
+; Boolers
+[Statedef 1001]
+type    = A
+movetype= A
+physics = N
+velset = 60,0
+anim = ifelse(parent,stateno = 1010 || parent,stateno = 1020,ifelse(parent,stateno = 1010,1002,1003),1001)
+sprpriority = 7
+
+[State 0, VelSet]
+type = VelSet
+triggerall = time = 0
+trigger1 = parent,stateno = 1010 || parent,stateno = 1020
+x = ifelse(parent,stateno = 1010,58,52)
+y = ifelse(parent,stateno = 1010,-16,-30)
+
+[State 0, AngleDraw]
+type = AngleDraw
+trigger1 = 1
+;value = 1
+scale = ifelse(time >= 1,2,1),1
+
+[State 0, AngleSet]
+type = AngleSet
+trigger1 = parent,stateno = 1010 || parent,stateno = 1020
+value = ifelse(parent,stateno = 1010,15,30)
+;ignorehitpause = 
+;persistent = 
+
+[State 0, Trans]
+type = Trans
+trigger1 = 1
+trans = Add     ;None, Add, AddAlpha, Add1, Sub
+alpha = 256, 256
+;ignorehitpause = 
+;persistent = 
+
+[State 0, NotHitBy]
+type = NotHitBy
+trigger1 = 1
+value = SCA,NA,SA,HA,NP,SP,HP,NT,ST,HT
+time = 9999
+
+[State 210, Hitdef]
+type = HitDef
+trigger1 = Time = 0
+attr = A, SP
+damage = 57
+animtype = Medium
+guardflag = MA
+hitflag = MAF
+priority = 3, Hit
+pausetime = 1, 9
+guard.pausetime = 0,0
+sparkno = 0
+guard.sparkno = 40
+sparkxy = 0, 0
+hitsound = S7,2
+guardsound = S6,1
+ground.type = High
+air.type = Low
+ground.slidetime = 16
+ground.velocity = -4
+air.velocity = -.7,-3
+ground.hittime  = 18
+air.hittime = 18
+airguard.velocity = -1.9,-.8
+fall = 0
+
+[State 0, ChangeAnim]
+type = ChangeAnim
+trigger1 = movecontact = 1
+value = 1002
+;elem = 1
+ignorehitpause = 1
+;persistent = 
+
+
+[State 0, Explod]
+type = Explod
+trigger1 = movehit
+anim = F12
+pos = 5,0
+postype = P1  ;P2, Front, Back, Left, Right
+vel = 1,0
+bindtime = 1
+removetime = -2
+scale = 1,1
+sprpriority = -1
+shadow = 0,0,0
+ownpal = 0
+persistent = 0
+ignorehitpause = 1
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = movecontact
+x = 0
+y = 0
+ignorehitpause = 1
+
+[State 0, DestroySelf]
+type = DestroySelf
+trigger1 = BackEdgeBodyDist <= -100
+trigger2 = FrontEdgeBodyDist <= -100
+trigger3 = time >= 500;ignorehitpause = 
+trigger4 = movecontact
+;persistent = 
+
+;---------------------------------------------------------------------------
+; Spain 1
+[Statedef 1050]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+poweradd= 10
+velset = 4,-6
+anim = 1050
+ctrl = 0
+sprpriority = 2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S1000,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S1001,1
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X >= -4
+trigger1 = command = "holdback"
+x = -0.4
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X <= 4
+trigger1 = command = "holdfwd"
+x = 0.2
+
+[State 240, 2]
+type = HitDef
+trigger1 = AnimElem = 2 | AnimElem = 3 | AnimElem = 4 | AnimElem = 5 | AnimElem = 6
+attr = S, NA
+animtype  = Medium
+damage    = 8,1
+guardflag = MA
+pausetime = 2,2
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 6
+ground.hittime  = 6
+ground.velocity = -4,-2
+air.velocity = -4,-2
+
+;---------------------------------------------------------------------------
+; Spain 2
+[Statedef 1051]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+poweradd= 10
+velset = 6,-5
+anim = 1051
+ctrl = 0
+sprpriority = 2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S1000,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S1001,2
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X >= -6
+trigger1 = command = "holdback"
+x = -0.4
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X <= 6
+trigger1 = command = "holdfwd"
+x = 0.2
+
+[State 240, 2]
+type = HitDef
+trigger1 = AnimElem = 2 | AnimElem = 3 | AnimElem = 4 | AnimElem = 5 | AnimElem = 6
+attr = S, NA
+animtype  = Medium
+damage    = 12,1
+guardflag = MA
+pausetime = 3,3
+sparkno = 1
+sparkxy = -10,-60
+hitsound   = S5,1
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 6
+ground.hittime  = 6
+ground.velocity = -4.2,-1
+air.velocity = -4.2,-1
+
+;---------------------------------------------------------------------------
+; Spain 3
+[Statedef 1052]
+type    = A
+movetype= A
+physics = A
+juggle  = 4
+poweradd= 10
+velset = 8,-8
+anim = 1052
+ctrl = 0
+sprpriority = 2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S1000,2
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = animelem = 2
+value = S1001,3
+loop = 1
+channel = 2
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X >= -8
+trigger1 = command = "holdback"
+x = -0.4
+
+[State 60, VelAdd]; by GGN
+type = VelAdd
+triggerall = Vel X <= 8
+trigger1 = command = "holdfwd"
+x = 0.2
+
+[State 240, 2]
+type = HitDef
+trigger1 = AnimElem = 2 | AnimElem = 3 | AnimElem = 4 | AnimElem = 5 | AnimElem = 6
+attr = S, NA
+animtype  = Medium
+damage    = 14,1
+guardflag = MA
+pausetime = 2,2
+sparkno = 2
+sparkxy = -10,-45
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 6
+ground.hittime  = 6
+ground.velocity = -4.2,-2.1
+air.velocity = -4.2,-2.1
+
+;---------------------------------------------------------------------------
+; (1) That is not what a barrel roll is
+[Statedef 1100]
+type    = A
+movetype= A
+physics = N
+juggle  = 4
+poweradd= 10
+velset = -4,-6
+anim = 1100
+ctrl = 0
+sprpriority = 2
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = time = 0
+value = 1001, 20
+channel = 1
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0
+v = 13    ;fv = 10
+value = 0
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = animelemtime(5) < 0 || var(13) = 1 || time >= 20
+y = .44
+
+[State 0, PosAdd]
+type = PosAdd
+trigger1 = animelem = 5
+y = -25
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 13
+fv = 11
+value = p2dist x
+persistent = 0
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 13
+fv = 12
+value = p2dist y - 25
+persistent = 0
+
+[State 1000, 1]
+type = PlaySnd
+trigger1 = animelem = 5
+value = 1000, 3
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = animelem = 5
+x = ifelse(fvar(11) = 0, 0, ifelse(fvar(11) < 0, -1, 1) * 30 * cos(atan(fvar(12) / fvar(11))))
+y = ifelse(fvar(11) = 0, ifelse(fvar(12) < 0, -30, 30), ifelse(fvar(11) < 0, -1, 1) * 30 * sin(atan(fvar(12) / fvar(11))))
+persistent = 0
+
+[State 210, 2]
+type = HitDef
+trigger1 = vel x < 0
+attr = S, SA
+animtype  = Hard
+damage    = 92,4
+guardflag = HA
+pausetime = 12,11
+sparkno = 3
+sparkxy = -10,-25
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 30
+ground.velocity = 10,-6
+air.velocity = 10,-6
+envshake.time = 7
+envshake.freq = 80
+envshake.ampl = -5
+envshake.phase = 90
+fall = 1
+yaccel = .33
+
+[State 210, 2]
+type = HitDef
+trigger1 = vel x >= 0
+attr = S, SA
+animtype  = Hard
+damage    = 92,4
+guardflag = HA
+pausetime = 12,11
+sparkno = 3
+sparkxy = -10,-25
+hitsound   = S5,2
+guardsound = S6,0
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 30
+ground.velocity = -10,-6
+air.velocity = -10,-6
+envshake.time = 7
+envshake.freq = 80
+envshake.ampl = -5
+envshake.phase = 90
+fall = 1
+yaccel = .33
+
+[State 1027, Bounce Sounds]
+type = PlaySnd
+triggerall = animelemtime(5) > 0 
+trigger1 = BackEdgeBodyDist <= 20 && vel x < 0 || FrontEdgeBodyDist <= 20 && vel x > 0
+trigger2 = (Vel Y > 0 && Pos Y >= 0 )
+value = F7,2
+
+[State 5100, 8]
+type = Explod
+trigger1 = (Vel Y > 0 && Pos Y >= 0 ) && animelemtime(5) > 0
+anim = F62
+postype = P1
+pos = 0, 0
+facing = facing
+sprpriority = ifelse (sysvar(1) <= Const720p(56), -10, 10)
+
+[State 0, Gound Bounce]
+type = VelSet
+triggerall = var(13) = 0
+trigger1 = (Vel Y > 0 && Pos Y >= 0 ) && animelemtime(5) > 0
+y = -vel y/1.5
+persistent = 0
+
+[State 821, 4] ;Hit ground
+type = ChangeState
+triggerall = var(13) = 1
+trigger1 = Vel Y > 0 && Pos Y >= 0
+value = 52 ;Hit ground
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = movecontact
+trigger2 = (Vel Y > 0 && Pos Y >= 0 ) && animelemtime(5) > 0
+v = 13    ;fv = 10
+value = 1
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = movecontact = 1
+x = -vel x/1.5
+y = -vel y/1.5
+
+[State 0, MoveHitReset]
+type = MoveHitReset
+triggerall = animelemtime(5) > 0
+trigger1 = BackEdgeBodyDist <= 20 && vel x < 0
+trigger2 = FrontEdgeBodyDist <= 20 && vel x > 0
+;trigger3 = movecontact && !movehit
+
+[State 1027, Wall Bounce Spark]
+type = Explod
+triggerall = animelemtime(5) > 0
+trigger1 = BackEdgeBodyDist <= 20 && vel x < 0
+trigger2 = FrontEdgeBodyDist <= 20 && vel x > 0
+anim = F72
+pos = ifelse(BackEdgeBodyDist <= 20 && vel x < 0,-25,25), -25
+postype = p1
+facing = ifelse(BackEdgeBodyDist <= 20 && vel x < 0,1,-1)
+sprpriority = 3
+
+
+[State 1026, Wall Bounce]
+type = VelSet
+triggerall = animelemtime(5) > 0
+trigger1 = BackEdgeBodyDist <= 20 && vel x < 0
+trigger2 = FrontEdgeBodyDist <= 20 && vel x > 0
+x = -vel x/1.5
+
+;---------------------------------------------------------------------------
+; Large Gun
+[Statedef 3000]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+velset = 0,0
+anim = 3000
+ctrl = 0
+sprpriority = 3
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = floor(var(21)/4)
+ignorehitpause = 1
+
+[State 3000, Super A]
+type = SuperPause
+trigger1 = AnimElem = 1
+pos = 25, -57
+anim = 100
+sound = S3999, 0
+poweradd = -1000
+time = 50
+movetime = 50
+
+[State 3000, Hyper Background]
+type = Explod
+trigger1 = time = 50
+id = 3999
+anim = 3999
+pos = 0,0
+postype = back
+sprpriority = -10
+removeongethit = 1
+removetime = 100
+bindtime = -1
+supermove = 1
+ownpal = 1
+removeongethit = 1
+
+[State 3000, Super B]
+type = AfterImage
+trigger1 = AnimElem = 2, 1
+time = 2
+
+[State 3000, Super C]
+type = AfterImageTime
+trigger1 = AnimElemTime(2) >= 1 && Time < 60
+time = 2
+
+[State 3000, Super D]
+type = NotHitBy
+trigger1 = AnimElem = 2
+value = , NA, SA, AT
+time = 11
+
+[State 3000, Super E]
+type = NotHitBy
+trigger1 = time > 50
+value2 = C, NA
+time = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = Animelem = 1
+value = S3001,0
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = Animelem = 1
+value = S3000,0
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = Animelem = 9
+value = S3000,1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = Animelem = 14
+value = S3000,2
+channel = 3
+
+[State 0, EnvColor]
+type = EnvColor
+trigger1 = time = 0
+value = 0,0,0
+time = 50
+under = 1
+;ignorehitpause = 
+
+[State 0, EnvShake]
+type = EnvShake
+trigger1 = animelem = 14
+time = 12
+freq = 60
+ampl = -4
+phase = 90
+;ignorehitpause = 
+;persistent = 
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelem = 14
+anim = 1004
+ID = 3004
+pos = 160,120
+postype = Left
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = 999,999
+sprpriority = 4
+ontop = 0
+ownpal = 1
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelem = 14
+anim = 3003
+ID = 3003
+pos = 0,0
+postype = P1  ;P2, Front, Back, Left, Right
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = const(size.xscale),const(size.yscale)
+sprpriority = 6
+ontop = 0
+ownpal = 1
+removeongethit = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 0, Projectile]
+type = Projectile
+trigger1 = animelem = 14
+ProjID = 3002
+projanim = 3002
+projhitanim = 3002
+projremanim = 3002
+projcancelanim = 3002
+projscale = const(size.xscale),const(size.yscale)
+projremove = 1
+projremovetime = -1
+velocity = 50,0
+remvelocity = 0,0
+accel = 0,0
+velmul = 1
+projhits = 1
+projmisstime = 0
+projpriority = 1
+projsprpriority = 3
+projedgebound = 40
+projstagebound = 40
+projheightbound = -240
+offset = 20,0
+postype = P1         ;P2, Front, Back, Left, Right
+projshadow = 0,0,0
+supermovetime = 0
+pausemovetime = 0
+attr = S, HA
+animtype  = Hard
+damage    = 20,4
+getpower  = 0
+priority  = 6
+guardflag = MA
+pausetime = 3,3
+sparkno = 1
+sparkxy = 0+ (random % -10),-80+ (random % -10)
+hitsound   = S5,2
+guardsound = S6,1
+ground.type = Low
+ground.slidetime = 45
+ground.hittime  = 45
+ground.velocity = -4
+air.velocity = -4,-0.7
+air.fall = 1
+fall.animtype = Hard
+fall.recover = 0
+
+[State 3000, 7]
+type = ChangeState
+trigger1 = Time = 150
+value = 3001
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Large Gun Finish
+[Statedef 3001]
+type    = S
+movetype= I
+physics = S
+juggle  = 4
+velset = 0,0
+anim = 3001
+ctrl = 0
+sprpriority = 2
+
+[State 0, Explod]
+type = Explod
+trigger1 = animelem = 1
+anim = 3004
+ID = 3004
+pos = 0,0
+postype = P1  ;P2, Front, Back, Left, Right
+facing = 1
+vfacing = 1
+bindtime = 100
+removetime = -2
+scale = const(size.xscale),const(size.yscale)
+sprpriority = 0
+ontop = 0
+shadow = 0,0,0
+ownpal = 1
+removeongethit = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 3000, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Ive Already Run Out Of Ideas
+[Statedef 3100]
+type    = S
+movetype= A
+physics = N
+;         S
+juggle  = 4
+;velset = 0,0
+anim = 3100
+ctrl = 0
+sprpriority = 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = pos Y < 0
+statetype = A       ;S,A,C,L
+physics = N
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = time = 1
+y = vel y/2
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = (Vel y > 0) && (Pos y >= 0) || time >= 1 && pos y >= 0  && statetype = s
+y = 0
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = statetype = A
+y = .11
+
+[State 0, VarSet]
+type = VarSet
+trigger1 = time = 0
+v = 21
+value = floor(var(21)/4)
+ignorehitpause = 1
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = (Vel y > 0) && (Pos y >= 0) && statetype = A
+statetype = S       ;S,A,C,L
+physics = S
+
+[State 3000, Super A]
+type = SuperPause
+trigger1 = AnimElem = 1
+pos = 0, -60
+anim = 101
+sound = S3999, 1
+poweradd = -1500
+time = 30
+movetime = 0;30
+
+[State 3000, Hyper Background]
+type = Explod
+trigger1 = time = 1
+id = 3999
+anim = 3999
+pos = 0,0
+postype = back
+sprpriority = -10
+removeongethit = 1
+removetime = 500
+bindtime = -1
+supermove = 1
+ownpal = 1
+removeongethit = 1
+ignorehitpause = 1
+
+[State 3000, Super B]
+type = AfterImage
+trigger1 = AnimElem = 2, 1
+time = 6
+ignorehitpause = 1
+
+[State 3000, Super C]
+type = AfterImageTime
+trigger1 = AnimElemTime(2) >= 1 && Time < 200
+time = 2
+ignorehitpause = 1
+
+[State 3000, Super D]
+type = NotHitBy
+trigger1 = AnimElem = 2
+value = , NA, SA, AT
+time = 11
+
+[State 0, EnvColor]
+type = EnvColor
+trigger1 = time = 0
+value = 0,0,0
+time = 30
+under = 1
+;ignorehitpause = 
+;persistent = 
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = Animelem = 2
+x = 12
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = Animelem = 3
+x = 3
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = time = 1
+value = S3001,1
+channel = 1
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = Animelem = 3 | Animelem = 5 | Animelem = 7
+value = S0,1
+
+[State 210, 2]
+type = HitDef
+trigger1 = Animelem = 3
+attr = S, NA
+animtype  = Up
+damage    = 10,1
+getpower = 6
+guardflag = MA
+pausetime = 2,2
+sparkno = 1
+sparkxy = -10+ (random % -20),-80
+hitsound   = S5,4
+guardsound = S6,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -2
+air.velocity = -3,ifelse(P2dist Y <= -20, .5, -1)
+forcenofall = 1
+kill = 0
+
+[State 210, 2]
+type = HitDef
+trigger1 = Animelem = 5
+attr = S, NA
+animtype  = Hard
+damage    = 10,1
+getpower = 3
+guardflag = MA
+pausetime = 2,2
+sparkno = 2
+sparkxy = -10+ (random % -20),-60
+hitsound   = S5,4
+guardsound = S6,1
+ground.type = High
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -2
+air.velocity = -3,ifelse(P2dist Y <= -20, 2, -1)
+forcenofall = 1
+kill = 0
+
+[State 210, 2]
+type = HitDef
+trigger1 = Animelem = 7
+attr = S, NA
+animtype  = Hard
+damage    = 10,1
+getpower = 2
+guardflag = MA
+pausetime = 2,2
+sparkno = 1
+sparkxy = -10+ (random % -20),-40
+hitsound   = S5,4
+guardsound = S6,1
+ground.type = Low
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -2
+air.velocity = -3,ifelse(P2dist Y <= -20, 2, -1)
+forcenofall = 1
+kill = 0
+
+[State 3000, 7]
+type = ChangeState
+trigger1 = Time = 127
+value = 3101
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Punch Finish
+[Statedef 3101]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+anim = 3101
+ctrl = 0
+sprpriority = 2
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = pos Y < 0
+statetype = A       ;S,A,C,L
+physics = N
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = (Vel y > 0) && (Pos y >= 0) && statetype = A
+statetype = S       ;S,A,C,L
+physics = S
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = (Vel y > 0) && (Pos y >= 0) || time >= 1 && pos y >= 0  && statetype = s
+y = 0
+
+[State 0, VelAdd]
+type = VelAdd
+trigger1 = statetype = A
+y = .11
+
+[State 0, StateTypeSet]
+type = StateTypeSet
+trigger1 = pos Y < 0
+statetype = S       ;S,A,C,L
+physics = S
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = pos y > 0
+y = 0
+
+[State 0, VelSet]
+type = VelSet
+trigger1 = Animelem = 3 || Animelem = 6 || Animelem = 8
+x = 4
+
+[State 0, PlaySnd]
+type = PlaySnd
+trigger1 = Animelem = 3 || Animelem = 6 || Animelem = 8
+value = S0,2
+
+[State 0, StopSnd]
+type = StopSnd
+trigger1 = animelem = 10
+channel = 1
+
+[State 3000, 6]
+type = HitDef
+trigger1 = Animelem = 4
+attr = S, HA
+animtype  = Hard
+damage    = 75,4
+getpower  = 0
+priority  = 5
+guardflag = MA
+pausetime = 6,6
+sparkxy = -16,-60
+sparkno = 3
+hitsound   = S5,5
+guardsound = S6,1
+ground.type = Low
+ground.slidetime = 32
+ground.hittime  = 32
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -4
+air.velocity = -4,-2
+fall.animtype = Hard
+fall = 1
+fall.recover = 0
+kill = 0
+
+[State 3000, 6]
+type = HitDef
+trigger1 = Animelem = 7
+attr = C, HA
+animtype  = Hard
+damage    = 75,4
+getpower  = 0
+priority  = 5
+guardflag = LA
+pausetime = 6,6
+sparkxy = -20,-20
+sparkno = 3
+hitsound   = S5,5
+guardsound = S6,1
+ground.type = Trip
+ground.slidetime = 32
+ground.hittime  = 32
+ground.slidetime = 12
+ground.hittime  = 16
+ground.velocity = -4
+air.velocity = -4,-2
+fall.animtype = Hard
+fall = 1
+fall.recover = 0
+kill = 0
+
+[State 3000, 6]
+type = HitDef
+trigger1 = Animelem = 9
+attr = S, HA
+animtype  = Hard
+damage    = 75,4
+getpower  = 0
+priority  = 5
+guardflag = HA
+pausetime = 20,20
+sparkxy = -16,-75
+sparkno = 3
+hitsound   = S5,5
+guardsound = S6,1
+ground.type = Low
+ground.slidetime = 32
+ground.hittime  = 32
+ground.velocity = -12, 10
+guard.velocity = -6
+air.velocity = -12,10
+airguard.velocity = -12,10
+fall.animtype = Hard
+fall = 1
+fall.recover = 0
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = animtime = 0
+id = 3999
+
+[State 3000, 7]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = ifelse(pos y < 0,51,0)
+ctrl = 1
+
+;---------------------------------------------------------------------------
+; Smash Kung Fu Upper (hyper)
+; CNS difficulty: medium
+; Description: This is very similar to KFM's Strong and Light Kung Fu Uppers.
+;     There is just one HitDef, for a screen-shaking hit. The envshake
+;     parameters are used to make this effect. You can find out more about
+;     each parameter in the CNS documentation.
+;     The fall.recover parameter is set at 0, meaning that p2 cannot recover
+;     from the fall by entering his recovery command (for KFM, that is x+y).
+;     This gives the attacking KFM a chance to follow up with another attack,
+;     such as the Fast Kung Fu Palm.
+;     Note that there is a ChangeState controller used to make KFM change to
+;     a success state if he hits. The success state has KFM hold his arm
+;     up longer for a dramatic effect.
+[Statedef 3050]
+type    = S
+movetype= A
+physics = S
+juggle  = 4
+velset = 0,0
+anim = 3050
+ctrl = 0
+sprpriority = 2
+
+[State 3050, Width]
+type = Width
+trigger1 = AnimElemTime(4) >= 0 && AnimElemTime(16) < 0
+value = 5,0
+
+[State 3050, Super A]
+type = SuperPause
+trigger1 = AnimElem = 2
+pos = -5, -55
+anim = 100
+sound = 20, 0
+poweradd = -1000
+
+[State 3050, Super B]
+type = AfterImage
+trigger1 = AnimElem = 2
+time = 2
+
+[State 3050, Super C]
+type = AfterImageTime
+trigger1 = AnimElemTime(2) >= 0
+time = 2
+
+[State 3050, Super D]
+type = NotHitBy
+trigger1 = AnimElem = 2
+value = , NA, SA, AT
+time = 6
+
+[State 3050, 1]
+type = PlaySnd
+trigger1 = AnimElem = 4
+value = 0, 2
+
+[State 3050, 2]
+type = HitDef
+trigger1 = Time = 0
+attr = S, HA
+animtype  = Up               ;Make p2 use "Up" type animation on hit
+damage    = 155, 12
+getpower  = 0
+priority  = 5
+guardflag = MA
+pausetime = 30,30
+sparkno = 3
+sparkxy = 0,-110
+hitsound   = 5,4
+guardsound = S6,0
+ground.type = Low
+ground.slidetime = 26
+ground.hittime  = 28
+ground.velocity = -1.3,-25
+guard.velocity = -11
+air.velocity = -1.3,-25
+airguard.velocity = -4.5,-5
+envshake.time = 25           ;Parameters for shaking the screen on hit
+envshake.ampl = 7
+envshake.freq = 176
+p2facing = 1                 ;Force p2 to face p1 on hit
+fall = 1
+fall.recover = 0             ;Prevent p2 from recovering
+fall.damage = 70             ;p2 will take 70 damage on hitting the ground
+fall.envshake.ampl = 6       ;Parameters for shaking the screen on fall
+fall.envshake.freq = 178
+fall.envshake.time = 15
+mindist = 50,-100            ;Keep p2 a minimum of 50 pixels away from p1, and no higher than 100 pixels up
+maxdist = 100,-10            ;Keep p2 a maximum of 100 pixels away from p1, and no lower than 10 pixels below
+yaccel = .8                  ;Accelerate p2 downwards rapidly
+
+;This controller below makes Kung Fu man change to a success state if he
+;successfully hits the Smash Kung Fu Upper.
+[State 3050, 4]
+type = ChangeState
+trigger1 = MoveHit
+value = 3051
+
+[State 3050, 5]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;------------------
+; Smash Kung Fu Upper (success)
+; Description: This is the state that KFM changes to if he successfully hits
+;     with Smash Kung Fu Upper. KFM holds his arm high for a short while
+;     longer, then changes back to his idle stand state.
+[Statedef 3051]
+type    = S
+movetype= A
+physics = S
+anim = 3051
+
+[State 3051, 1]
+type = AfterImageTime
+trigger1 = AnimTime < -2
+time = 2
+
+[State 3051, 2]
+type = ChangeState
+trigger1 = AnimTime = 0
+value = 0
+ctrl = 1
+
+;-----------------------------------------------------------------------
+;Hyper Combo Finish!
+[Statedef 8400]
+type = S
+movetype = I
+physics = N
+anim = 9999
+
+[State 0, PosSet]
+type = PosSet
+trigger1 = 1
+x = 0
+y = 0
+
+[State 8400: EnvColor]
+type = EnvColor
+trigger1 = (Time < 12)
+value = 0,0,0
+time = 1
+under = 1
+
+[State 8400, PlaySnd]
+type = PlaySnd
+trigger1 =  AnimElem = 1
+value = S4999,0
+
+[State 8400: EnvShake]
+type = EnvShake
+trigger1 = (!Time)
+time = 48
+freq = 120
+ampl = -3
+phase = 90
+
+[State 8400, Explod]
+type = Explod
+trigger1 = Time = 0
+sprpriority = -4
+supermovetime = -1
+ID = 4999
+anim = 4999
+postype = Back
+pos = 0,-40
+sprpriority = -1
+ownpal = 1
+ignorehitpause = 1
+bindtime = -1
+removetime = -2
+
+;---------------------------------------------------------------------------
+; Override common states (use same number to override) :
+;---------------------------------------------------------------------------
+; Stand
+[Statedef 0]
+type = S
+physics = S
+sprpriority = 0
+
+[State 0, 1]
+type = ChangeAnim
+trigger1 = Anim != 0 && Anim != 5 && life > 333
+trigger2 = Anim = 5 && AnimTime = 0 ;Turn anim over
+value = 0
+
+[State 0, 2]
+type = ChangeAnim
+trigger1 = Anim != 1 && Anim != 5 && life <= 333
+trigger2 = Anim = 5 && AnimTime = 0 ;Turn anim over
+value = 1
+
+[State 0, 2]
+type = VelSet
+trigger1 = Time = 0
+y = 0
+
+[State 0, 3] ;Stop moving if low velocity or 4 ticks pass
+type = VelSet
+trigger1 = abs(vel x) < Const(movement.stand.friction.threshold)
+trigger2 = Time = 4
+x = 0
+
+[State 0, 4] ;Are you dead?
+type = ChangeState
+trigger1 = !alive
+value = 5050
+ctrl = 0
+;---------------------------------------------------------------------------
+; States that are always executed (use statedef -2)
+;---------------------------------------------------------------------------
+[Statedef -2]
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = numtarget = 0
+id = 246
+
+[State 0, StopSnd]
+type = StopSnd
+trigger1 = prevstateno = 3100 && movetype = H
+channel = 1
+
+;---------------------------------------------------------------------------
+; States that are executed when in self's state file (use statedef -3)
+;---------------------------------------------------------------------------
+
+[Statedef -3]
+
+;This controller plays a sound everytime KFM lands from a jump, or
+;from his back-dash.
+[State -3, Landing Sound]
+type = PlaySnd
+triggerall = Time = 1
+trigger1 = stateno = 52 ;Jump land
+trigger2 = stateno = 106 ;Run-back land
+value = 40, 0
+
+[State 0, StopSnd]
+type = StopSnd
+trigger1 = Stateno != 1052
+channel = 2
+;ignorehitpause = 
+;persistent = 
+
+[State -3, Hurt Voice]
+type = PlaySnd
+triggerall = Life && Time = 1 && random > 500
+trigger1 = stateno = 5000 || stateno = 5020
+trigger1 = anim != 5000 && anim != 5010
+trigger2 = stateno = 5010
+trigger2 = anim != 5020
+trigger3 = stateno = 5070
+value = S5000,0+random%9
+channel = 1
+
+[State -3, Hyper Win Helper]
+type = Helper
+triggerall = (WinKO) && (NumHelper(8400) = 0)
+trigger1 =  (hitdefattr = SCA, HA,HP)
+trigger2 = Stateno = [3000,4999]
+name = "Hyper WinKO"
+id = 8400
+pos = 0,0
+postype = p1
+facing = 0
+stateno = 8400
+keyctrl = 0
+ownpal = 1
+supermovetime = 9999
+pausemovetime = 9999
+ignorehitpause = 1
+
+[State 0, RemoveExplod]
+type = RemoveExplod
+trigger1 = (NumHelper(8400) != 0)
+id = 3999
+
+
+;==================================================================================
+; Damage Dampener
+;==================================================================================
+
+[State -3, VarAdd]
+type = VarAdd
+trigger1 = (HitPauseTime = 1) && (P2MoveType = H) && (MoveHit = 1)
+trigger2 = ProjHitTime(0) = 1
+v = 21
+value = ifelse(var(21)>=4 && (stateno=200||stateno=400||stateno=600),2,1)
+ignorehitpause = 1
+
+[State -3, VarReset]
+type = VarSet
+trigger1 = P2MoveType != H
+v = 21
+value = 0
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) <= 1
+value = 1
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 2
+value = 0.95
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 3
+value = 0.9
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 4
+value = 0.85
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 5
+value = 0.8
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 6
+value = 0.75
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 7
+value = 0.7
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 8
+value = 0.65
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 9
+value = 0.6
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) = 10
+value = 0.55
+
+[State -3, AttackMulSet]
+type = AttackMulSet
+trigger1 = Var(21) >= 11
+value = 0.5
